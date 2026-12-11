@@ -28,6 +28,8 @@ jobs:
       - run: npm test
       - run: npm run check
       - run: npm run build
+      - name: Package downloadable release ZIP
+        run: npm run package:release
       - name: Publish GitHub npm package
         run: npm publish
         env:

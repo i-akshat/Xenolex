@@ -4,6 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { execFileSync } = require('node:child_process');
 
 const root = path.join(__dirname, '..');
 const read = (name) => fs.readFileSync(path.join(root, name), 'utf8');
@@ -33,6 +34,19 @@ test('story headings keep their full text width and scroll skew reuses one tween
   assert.match(css, /\.chap\{width:min\(900px,86vw\)/);
   assert.match(app, /gsap\.quickTo\(scrollWarp,'skew'/);
   assert.doesNotMatch(app, /gsap\.to\('\.hcard,\.marq'/);
+});
+
+test('the deployment build is Node-based and emits the complete static app', () => {
+  const packageJson = JSON.parse(read('package.json'));
+  const vercel = JSON.parse(read('vercel.json'));
+  assert.equal(packageJson.scripts.build, 'node scripts/build.js');
+  assert.equal(vercel.buildCommand, 'npm run build');
+  assert.equal(vercel.outputDirectory, 'dist');
+  assert.match(read('netlify.toml'), /publish = "dist"/);
+  execFileSync(process.execPath, ['scripts/build.js'], { cwd: root, stdio: 'pipe' });
+  for (const file of ['index.html', 'style.css', 'app.js', 'manifest.json', 'icon.svg', 'sw.js', 'lib/three.min.js', 'lib/gsap.min.js', 'lib/ScrollTrigger.min.js', 'lib/lenis.min.js']) {
+    assert.ok(fs.existsSync(path.join(root, 'dist', file)), `dist/${file} is ready to deploy`);
+  }
 });
 
 test('README accurately documents third-party translation requests and key storage', () => {

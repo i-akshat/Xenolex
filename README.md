@@ -52,7 +52,9 @@ npm test
 npm run check
 ```
 
-On Windows, `npm run build` creates a versioned ZIP. The ZIP contains the app, server, source, tests, and bundled libraries. Push a `v*` tag matching `package.json` to run the GitHub Release workflow; it tests, builds the ZIP, publishes the npm package to GitHub Packages, and attaches the archive and SHA-256 checksum to the release.
+`npm run build` uses Node.js on Windows, macOS, Linux, Vercel, and Netlify. It prepares the deployable static site in `dist/`. The checked-in Vercel and Netlify settings both publish that directory. Static hosting uses the browser translation fallbacks; the optional Anthropic server key requires running the Node server with `npm start`.
+
+On Windows, `npm run package:release` creates the versioned ZIP and SHA-256 checksum in `dist/`. The ZIP contains the app, server, source, tests, and bundled libraries. Push a `v*` tag matching `package.json` to run the GitHub Release workflow; it tests, builds the static site and ZIP, publishes the npm package to GitHub Packages, and attaches the archive and checksum to the release.
 
 ## Bundled libraries
 
