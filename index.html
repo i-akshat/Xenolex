@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#05060d"><link rel="manifest" href="manifest.json">
+<title>Xenolex — every language, decoded</title><link rel="stylesheet" href="style.css"></head><body>
+<div id="loader"><button id="skip">Skip ›</button><div class="ring"></div><div id="hw">Hello</div><div class="ld-meta"><span>XENOLEX</span><span id="pct">000</span></div><div class="ld-bar"><i id="bar"></i></div></div>
+<canvas id="gl"></canvas><canvas id="bloom"></canvas><div id="tip"></div><div id="glow"></div><div id="cur"></div><div id="sp"></div><div class="grain"></div>
+<nav><b>Xeno<span>lex</span></b><span class="navr"><button id="snd" aria-label="Toggle ambient sound">♪ Sound off</button><a href="#translate" class="mag">Translate</a></span></nav>
+<header class="hero"><p class="eyebrow">7,000+ languages · one answer</p>
+<h1 id="title">Every language.<br><em>Understood.</em></h1>
+<p class="sub">Paste anything — Hindi, Yoruba, Basque, Klingon-adjacent slang. Get the English translation and a plain-spoken explanation of what it really means.</p>
+<a href="#translate" class="btn mag">Begin translating</a><div class="scroll">scroll</div><div class="hud" id="hud">◉ Decoding · <b>नमस्ते → hello</b></div></header>
+<section id="translate"><div class="panel tilt"><div class="row"><h2>The Translator</h2><details><summary>⚙ Claude API key</summary><input id="key" type="password" placeholder="sk-ant-… (optional, enables deep explanations)"></details></div>
+<textarea id="in" aria-label="Text to translate" placeholder="Type or paste text in any language…">नमस्ते, आप कैसे हैं?</textarea>
+<div class="row2"><select id="from" aria-label="Source language"><option value="">Auto-detect</option><option value="hi">Hindi</option><option value="es">Spanish</option><option value="fr">French</option><option value="de">German</option><option value="ja">Japanese</option><option value="zh-CN">Chinese</option><option value="ar">Arabic</option><option value="ru">Russian</option><option value="ko">Korean</option><option value="pt">Portuguese</option><option value="sw">Swahili</option><option value="ta">Tamil</option><option value="tr">Turkish</option></select><button id="mic" class="mini">🎙 Speak</button></div>
+<div class="chips" id="chips"></div>
+<button id="go" class="btn mag">Translate → English</button>
+<div id="out" class="out" aria-live="polite"><div class="chip" id="lang">—</div><div class="acts"><button id="spk">🔊 Listen</button><button id="cp">⧉ Copy</button><button id="sh">↗ Share</button></div><p id="tr" class="big">Your translation appears here.</p><p id="pr" class="dim"></p><p id="ex" class="dim"></p></div><div class="chips" id="hist"></div></div></section>
+<section class="story"><div class="chap c1"><span>01 / 03</span><h2>Detect</h2><p>Seven thousand tongues, one glowing planet. Xenolex finds the language before you can name it.</p></div>
+<div class="chap c2"><span>02 / 03</span><h2>Translate</h2><p>The world unfolds into a galaxy of words, and every star is turned into natural English.</p></div>
+<div class="chap c3"><span>03 / 03</span><h2>Explain</h2><p>Idiom, tone, culture and pronunciation fold into a single orbit of meaning.</p></div><div class="dots"><i class="on"></i><i></i><i></i></div></section>
+<section class="hgal"><h2 class="hh" data-split>A thousand ways to say hello</h2><div class="track" id="track"></div></section>
+<div class="marq"><div id="mq"></div></div>
+<section class="stats"><div class="rv"><b data-n="7000">0</b><small>languages</small></div><div class="rv"><b data-n="195">0</b><small>countries</small></div><div class="rv"><b data-n="1">0</b><small>answer in English</small></div></section>
+<footer><div class="mega" aria-hidden="true">XENOLEX</div><p>Xenolex — decoding every tongue under the stars.</p></footer>
+<script src="lib/three.min.js"></script><script src="lib/gsap.min.js"></script><script src="lib/ScrollTrigger.min.js"></script><script src="lib/lenis.min.js"></script><script src="app.js"></script></body></html>
