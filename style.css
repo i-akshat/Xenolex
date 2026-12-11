@@ -11,8 +11,12 @@ body{background:var(--bg);color:var(--t);font-family:Inter,system-ui,sans-serif;
 @keyframes sp{to{transform:rotate(360deg)}}
 .ld-meta{position:absolute;bottom:48px;left:5vw;right:5vw;display:flex;justify-content:space-between;font:600 .8rem monospace;letter-spacing:.3em;opacity:.7}
 .ld-bar{position:absolute;bottom:0;left:0;right:0;height:3px;background:#fff1}.ld-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--b),var(--c));box-shadow:0 0 20px var(--b)}
-nav{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:24px 5vw;backdrop-filter:blur(8px)}
-nav b{font-size:1.2rem;letter-spacing:-.02em}nav span{color:var(--b)}nav a{color:var(--t);text-decoration:none;border:1px solid #fff3;padding:8px 18px;border-radius:99px;display:inline-block}
+nav{position:fixed;top:0;left:0;right:0;z-index:10;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:20px 5vw;backdrop-filter:blur(10px);background:linear-gradient(180deg,#05060dc9,#05060d45);border-bottom:1px solid #ffffff10}
+nav .brand{font-size:1.2rem;letter-spacing:-.02em;justify-self:start}nav .brand span{color:var(--b)}nav a{color:var(--t);text-decoration:none;border:1px solid #fff3;padding:8px 18px;border-radius:99px;display:inline-block}
+.maker-credit{display:grid;justify-items:center;gap:3px;line-height:1.05;text-align:center;white-space:nowrap}
+.maker-credit span{color:#eef0ff78;font:600 .56rem monospace;letter-spacing:.3em}
+.maker-credit strong{font:700 clamp(.78rem,1.5vw,1rem)/1 monospace;letter-spacing:.2em;color:#eef0ff;text-shadow:0 0 22px #00e5ff42}
+.navr{justify-self:end}
 section,header,footer,.marq{position:relative;z-index:2}
 .hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:0 5vw}
 .eyebrow{font:600 .8rem monospace;letter-spacing:.35em;text-transform:uppercase;color:var(--b);margin-bottom:24px}
@@ -50,7 +54,7 @@ footer{text-align:center;padding:60px 5vw 80px;opacity:.5}
 .chips button:hover,.acts button:hover{background:#7c5cff44;border-color:var(--a);transform:translateY(-2px)}
 .acts{display:flex;gap:8px;float:right}
 ::selection{background:var(--c);color:#000}
-@media(max-width:700px){nav{padding:16px 5vw}.panel{padding:20px;border-radius:22px}.scroll{display:none}.hero{padding-top:90px}}
+@media(max-width:700px){nav{padding:14px 5vw;grid-template-columns:1fr auto}.maker-credit{grid-column:1/-1;grid-row:2;justify-self:center;padding-top:9px}.navr{grid-column:2;grid-row:1;gap:8px}.panel{padding:20px;border-radius:22px}.scroll{display:none}.hero{padding-top:110px}}
 @media(prefers-reduced-motion:reduce){.ring{animation:none}}
 
 .story{height:100vh;position:relative;z-index:2}
@@ -92,7 +96,7 @@ nav button,.mini,select{background:#ffffff0f;border:1px solid #fff3;color:var(--
 .install-guide .eyebrow{font-size:.65rem;margin:0 0 12px}
 .install-guide h2{font-size:clamp(1.7rem,7vw,2.3rem);letter-spacing:-.04em;margin:0 0 10px}
 .install-guide p:not(.eyebrow){color:#eef0ffb8;line-height:1.6;margin:0 0 22px}
-@media(max-width:700px){#snd{display:none}}
+@media(max-width:700px){#snd{display:none}.maker-credit{gap:2px}.maker-credit span{font-size:.5rem;letter-spacing:.26em}.maker-credit strong{font-size:.82rem;letter-spacing:.22em}}
 
 h1 em{background:none;color:inherit}
 

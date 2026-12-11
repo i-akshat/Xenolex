@@ -46,6 +46,15 @@ test('Xenolex has install metadata, full-size icons, and browser install guidanc
   assert.match(app, /Add to Home Screen/);
 });
 
+test('Xenolex credits Akshat Verma in the primary header and author metadata', () => {
+  const html=read('index.html'), css=read('style.css'), readme=read('README.md');
+  assert.match(html, /<nav aria-label="Main navigation">[\s\S]*?class="maker-credit" aria-label="Created by Akshat Verma"[\s\S]*?<strong>AKSHAT VERMA<\/strong>/);
+  assert.match(html, /<meta name="author" content="Akshat Verma">/);
+  assert.match(css, /\.maker-credit\{display:grid/);
+  assert.match(css, /@media\(max-width:700px\)\{nav\{padding:14px 5vw;grid-template-columns:1fr auto\}/);
+  assert.match(readme, /self-contained web app by Akshat Verma/);
+});
+
 test('story headings keep their full text width and scroll skew reuses one tween', () => {
   const css = read('style.css');
   const app = read('app.js');
