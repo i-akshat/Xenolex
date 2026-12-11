@@ -2,6 +2,8 @@
 
 Xenolex is a language translation experience built as a self-contained web app by Akshat Verma. Three.js, GSAP, ScrollTrigger, and Lenis are bundled locally, so the scene and motion do not depend on a CDN.
 
+**Live app:** <https://xenolex.netlify.app/>
+
 ## Run locally
 
 Requires Node.js 18 or newer. From the project folder:
