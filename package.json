@@ -1,0 +1,17 @@
+{
+  "name": "xenolex",
+  "version": "0.1.1",
+  "private": true,
+  "description": "A local-first, installable language translation experience.",
+  "license": "MIT",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/server.test.js tests/site.test.js",
+    "check": "node --check app.js && node --check server.js",
+    "build": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build.ps1"
+  },
+  "repository": { "type": "git", "url": "https://github.com/i-akshat/Xenolex.git" },
+  "bugs": { "url": "https://github.com/i-akshat/Xenolex/issues" },
+  "homepage": "https://github.com/i-akshat/Xenolex#readme"
+}

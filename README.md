@@ -1,5 +1,45 @@
-Get-Content: 
-Line |
-  16 |  Get-Content -Raw -LiteralPath 'D:\p5-xenolex\xenolex\README.md'
-     |  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-     | Cannot find path 'D:\p5-xenolex\xenolex\README.md' because it does not exist.
+# Xenolex
+
+Xenolex is a language translation experience built as a self-contained web app. Three.js, GSAP, ScrollTrigger, and Lenis are bundled locally, so the scene and motion do not depend on a CDN.
+
+## Run locally
+
+Requires Node.js 18 or newer. From the project folder:
+
+```sh
+npm start
+```
+
+Then open <http://127.0.0.1:3000>. Translation providers need an internet connection. Without a key, Xenolex tries its Google Translate and MyMemory fallbacks. These are third-party services: text you submit may be sent to them. The app does not run a translation model locally.
+
+For richer explanations, set `ANTHROPIC_API_KEY` in your shell before starting the server. The server keeps that key out of browser requests. Do not put a real key in source control. If you enter a key in the page instead, the browser stores it in local storage on that device and sends it directly to Anthropic.
+
+PowerShell:
+
+```powershell
+$env:ANTHROPIC_API_KEY = "your-key"
+npm start
+```
+
+macOS/Linux:
+
+```sh
+ANTHROPIC_API_KEY="your-key" npm start
+```
+
+## Checks and release archive
+
+```sh
+npm test
+npm run check
+```
+
+On Windows, `npm run build` creates `dist/Xenolex-v0.1.1.zip`. The ZIP contains the app, server, source, tests, and bundled libraries. Push a `v*` tag matching `package.json` to run the GitHub Release workflow; it tests, builds the ZIP, and attaches the archive and SHA-256 checksum to the release.
+
+## Bundled libraries
+
+- Three.js r158
+- GSAP 3.12.5 and ScrollTrigger
+- Lenis 1.1.13
+
+See [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md) for bundled library license notices.
