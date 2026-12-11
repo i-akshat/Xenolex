@@ -55,6 +55,13 @@ test('Xenolex credits Akshat Verma in the primary header and author metadata', (
   assert.match(readme, /self-contained web app by Akshat Verma/);
 });
 
+test('the translator has no browser Claude key control or direct-key flow', () => {
+  const html=read('index.html'), app=read('app.js');
+  assert.doesNotMatch(html, /Claude API key|id="key"/i);
+  assert.doesNotMatch(app, /viaClaude|ln_key|anthropic-dangerous-direct-browser-access/);
+  assert.match(app, /if\(location\.protocol\.startsWith\('http'\)\)/);
+});
+
 test('story headings keep their full text width and scroll skew reuses one tween', () => {
   const css = read('style.css');
   const app = read('app.js');
@@ -80,6 +87,6 @@ test('the deployment build is Node-based and emits the complete static app', () 
 test('README accurately documents third-party translation requests and key storage', () => {
   const readme = read('README.md');
   assert.match(readme, /text you submit may be sent to them/i);
-  assert.match(readme, /browser stores it in local storage/i);
   assert.match(readme, /does not run a translation model locally/i);
+  assert.match(readme, /keeps that key out of browser requests/i);
 });

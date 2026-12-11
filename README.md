@@ -38,7 +38,7 @@ xenolex
 
 Open <http://127.0.0.1:3000>. Set `PORT` to use another local port. You can also download the ZIP from the GitHub Releases page without npm setup.
 
-For richer explanations, set `ANTHROPIC_API_KEY` in your shell before starting the server. The server keeps that key out of browser requests. Do not put a real key in source control. If you enter a key in the page instead, the browser stores it in local storage on that device and sends it directly to Anthropic.
+For richer explanations, set `ANTHROPIC_API_KEY` in your shell before starting the server. The server keeps that key out of browser requests. Do not put a real key in source control. Translation requests go through the local server when it is configured; static hosting uses the built-in Google Translate and MyMemory fallbacks.
 
 PowerShell:
 

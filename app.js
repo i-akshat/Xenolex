@@ -111,21 +111,17 @@ gsap.to(mq,{xPercent:-50,ease:'none',scrollTrigger:{trigger:'.marq',start:'top b
 $$('.tilt').forEach(e=>{e.onpointermove=ev=>{const r=e.getBoundingClientRect();gsap.to(e,{rotateY:((ev.clientX-r.left)/r.width-.5)*10,rotateX:-((ev.clientY-r.top)/r.height-.5)*10,transformPerspective:900,duration:.4})};e.onpointerleave=()=>gsap.to(e,{rotateX:0,rotateY:0,duration:.8,ease:'elastic.out(1,.5)'})});
 $$('.mag').forEach(e=>{e.onpointermove=ev=>{const r=e.getBoundingClientRect();gsap.to(e,{x:(ev.clientX-r.left-r.width/2)*.3,y:(ev.clientY-r.top-r.height/2)*.4,duration:.3})};e.onpointerleave=()=>gsap.to(e,{x:0,y:0,duration:.8,ease:'elastic.out(1,.4)'})});
 /* ---------- Translator ---------- */
-$('#key').value=localStorage.getItem('ln_key')||'';$('#key').onchange=e=>localStorage.setItem('ln_key',e.target.value.trim());
 const nm=c=>{try{return new Intl.DisplayNames(['en'],{type:'language'}).of(c)||c}catch(_){return c}};
 const tmo=(u,o={},ms=12000)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);return fetch(u,{...o,signal:c.signal}).finally(()=>clearTimeout(t))};
-const QUICK='Quick mode: add a Claude key (⚙ above) or run the server for a full explanation of meaning, tone and idioms.';
-async function viaClaude(text,key){const h=$('#from').value?' (hint: '+$('#from').selectedOptions[0].text+')':'';
- const r=await tmo('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:1200,messages:[{role:'user',content:'Detect the language'+h+' and translate it into English. Reply ONLY with JSON: {"language":"","translation":"","pronunciation":"romanized reading if non-Latin script else empty","explanation":"2-3 sentences on meaning, tone, idioms, cultural context"}\n\nText:\n'+text.slice(0,4000)}]})},30000);
- const j=await r.json();if(!r.ok)throw Error(j.error?.message||'HTTP '+r.status);return JSON.parse(j.content[0].text.match(/\{[\s\S]*\}/)[0])}
+const QUICK='Translation fallback: the text is translated without an AI-generated cultural explanation.';
 async function viaGoogle(text){const sl=$('#from').value||'auto';let tr='',pr='',lg;
  for(const c of text.match(/[\s\S]{1,800}/g)){const r=await tmo('https://translate.googleapis.com/translate_a/single?client=gtx&sl='+sl+'&tl=en&dt=t&dt=rm&q='+encodeURIComponent(c));if(!r.ok)throw Error('HTTP '+r.status);const j=await r.json(),seg=j[0]||[];
   tr+=seg.filter(s=>s&&s[0]).map(s=>s[0]).join('');const l=seg[seg.length-1];pr+=(l&&l[0]==null&&l[3])||'';lg=lg||j[2]}
  return{language:nm(lg||sl),translation:tr.trim(),pronunciation:pr,explanation:lg=='en'?'This already looks like English.':QUICK}}
 async function viaMM(text){let o='',det;for(const c of text.match(/[\s\S]{1,450}/g)){const r=await tmo('https://api.mymemory.translated.net/get?q='+encodeURIComponent(c)+'&langpair='+($('#from').value||'Autodetect')+'|en');if(!r.ok)throw Error('HTTP '+r.status);const j=await r.json();o+=(j.responseData?.translatedText||'')+' ';det=det||j.responseData?.detectedLanguage}
  return{language:det?(det.length<=5?nm(det):det):'Auto-detected',translation:o.trim(),pronunciation:'',explanation:QUICK}}
-async function run0(text){const key=localStorage.getItem('ln_key'),errs=[];
- for(const[n,f]of[key&&['claude',()=>viaClaude(text,key)],['google',()=>viaGoogle(text)],['mymemory',()=>viaMM(text)]].filter(Boolean)){try{const d=await f();if(d&&String(d.translation||'').trim())return d;errs.push(n+': empty result')}catch(e){errs.push(n+': '+(e.name=='AbortError'?'timeout':e.message))}}
+async function run0(text){const errs=[];
+ for(const[n,f]of[['google',()=>viaGoogle(text)],['mymemory',()=>viaMM(text)]]){try{const d=await f();if(d&&String(d.translation||'').trim())return d;errs.push(n+': empty result')}catch(e){errs.push(n+': '+(e.name=='AbortError'?'timeout':e.message))}}
  throw Error(navigator.onLine?'every translation engine failed ('+errs.join('; ')+')':'you appear to be offline')}
 $('#go').onclick=async()=>{const t=$('#in').value.trim();if(!t)return;const b=$('#go');b.disabled=true;b.textContent='Listening to the world…';
  gsap.to('.out',{opacity:.4,scale:.98,duration:.3});
@@ -149,7 +145,7 @@ gsap.to('#sp',{scaleX:1,ease:'none',scrollTrigger:{scrub:true,start:0,end:'max'}
 
 /* ---------- v4: proxy, sound, cursor, voice, share, PWA ---------- */
 async function run(text){const o=$('#from').selectedOptions[0];
- if(location.protocol.startsWith('http')&&!localStorage.getItem('ln_key')){try{const r=await fetch('/api/translate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text,from:$('#from').value?o.text:''})});if(r.ok)return await r.json()}catch(_){}}
+ if(location.protocol.startsWith('http')){try{const r=await fetch('/api/translate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text,from:$('#from').value?o.text:''})});if(r.ok)return await r.json()}catch(_){}}
  return run0(text)}
 let AC,drone,on=false;const ac=()=>AC||(AC=new(window.AudioContext||window.webkitAudioContext)());
 $('#snd').onclick=()=>{on=!on;$('#snd').textContent=on?'♪ Sound on':'♪ Sound off';const a=ac();a.resume();
