@@ -1,1 +1,16 @@
-{"name":"Xenolex","short_name":"Xenolex","start_url":".","display":"standalone","background_color":"#05060d","theme_color":"#05060d","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml"}]}
+{
+  "id": "./",
+  "name": "Xenolex",
+  "short_name": "Xenolex",
+  "description": "A small universe for understanding every language.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#05060d",
+  "theme_color": "#05060d",
+  "categories": ["education", "utilities"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

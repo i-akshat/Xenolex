@@ -162,6 +162,23 @@ if(!SR)$('#mic').style.display='none';else $('#mic').onclick=()=>{const r=new SR
 $('#sh').onclick=async()=>{const s=$('#in').value+'\n→ '+$('#tr').textContent+'\n— via Xenolex';try{navigator.share?await navigator.share({text:s}):await navigator.clipboard.writeText(s)}catch(_){}};
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
 
+/* ---------- Installable app ---------- */
+(()=>{
+ const button=$('#install'),guide=$('#install-guide'),copy=$('#install-copy');let promptEvent=null;
+ const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+ if(standalone())button.hidden=true;
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptEvent=e});
+ addEventListener('appinstalled',()=>{promptEvent=null;button.hidden=true});
+ button.addEventListener('click',async()=>{
+  if(promptEvent){const event=promptEvent;promptEvent=null;try{await event.prompt();const choice=await event.userChoice;if(choice.outcome==='accepted')button.hidden=true;return}catch(_){}}
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  copy.textContent=ios?'Tap Share, then choose “Add to Home Screen” to install Xenolex.':'Open your browser’s menu and choose “Install app” or “Add to Home Screen”.';
+  guide.showModal();
+ });
+ $('#install-close').addEventListener('click',()=>guide.close());
+ guide.addEventListener('click',e=>{if(e.target===guide)guide.close()});
+})();
+
 /* ---------- v5: design layer ---------- */
 function scramble(el,s){const ch='ABCDEFGHJKLMNOPQRSTUVWXYZ0123456789#%&*+=<>अあ字ع한ЖΩ',o={p:0};gsap.to(o,{p:1,duration:Math.min(2.2,.5+s.length*.025),ease:'power2.out',onUpdate(){const n=Math.floor(o.p*s.length);el.textContent=s.slice(0,n)+[...s.slice(n)].map(c=>c==' '?' ':ch[Math.random()*ch.length|0]).join('')}})}
 addEventListener('click',e=>{if(gl.hov>=0&&!e.target.closest('a,button,textarea,select,input,.panel,.hcard')){const t=gl.hovT;lenis.scrollTo('#translate',{duration:1.6});setTimeout(()=>load(t),1500)}});

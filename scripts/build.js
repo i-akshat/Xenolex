@@ -12,7 +12,8 @@ const files = [
   'manifest.json',
   'icon.svg',
   'sw.js',
-  'lib'
+  'lib',
+  'icons'
 ];
 
 fs.rmSync(output, { recursive: true, force: true });

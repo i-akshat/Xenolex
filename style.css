@@ -84,6 +84,14 @@ nav button,.mini,select{background:#ffffff0f;border:1px solid #fff3;color:var(--
 .chap{width:min(900px,86vw);max-width:none;left:clamp(20px,7vw,120px);bottom:clamp(72px,12vh,140px)}
 .chap h2{display:inline-block;width:max-content;max-width:100%;font-size:clamp(3rem,10.5vw,8.5rem);line-height:.98;letter-spacing:-.04em}
 .chap p{max-width:min(440px,100%)}
+#install{border:1px solid #ffffff36;border-radius:99px;padding:8px 14px;background:#ffffff0b;color:var(--t);font:600 .72rem monospace;letter-spacing:.08em}
+#install:hover{border-color:var(--b);box-shadow:0 0 24px #00e5ff22}
+#install[hidden]{display:none!important}
+.install-guide{width:min(440px,calc(100vw - 32px));border:1px solid #ffffff2b;border-radius:24px;padding:28px;background:#0b0d18;color:var(--t);box-shadow:0 28px 90px #000b}
+.install-guide::backdrop{background:#05060dcc;backdrop-filter:blur(8px)}
+.install-guide .eyebrow{font-size:.65rem;margin:0 0 12px}
+.install-guide h2{font-size:clamp(1.7rem,7vw,2.3rem);letter-spacing:-.04em;margin:0 0 10px}
+.install-guide p:not(.eyebrow){color:#eef0ffb8;line-height:1.6;margin:0 0 22px}
 @media(max-width:700px){#snd{display:none}}
 
 h1 em{background:none;color:inherit}

@@ -27,6 +27,25 @@ test('the offline shell lists local files and has no remote cache entries', () =
   assert.doesNotMatch(worker, /https?:\/\//);
 });
 
+test('Xenolex has install metadata, full-size icons, and browser install guidance', () => {
+  const manifest = JSON.parse(read('manifest.json'));
+  const html = read('index.html');
+  const app = read('app.js');
+  assert.equal(manifest.display, 'standalone');
+  assert.equal(manifest.start_url, './');
+  assert.ok(manifest.icons.some(icon => icon.sizes === '192x192'));
+  assert.ok(manifest.icons.some(icon => icon.sizes === '512x512' && icon.purpose.includes('maskable')));
+  for (const size of [180, 192, 512]) {
+    const file=path.join(root, 'icons', `icon-${size}.png`), data=fs.readFileSync(file);
+    assert.equal(data.readUInt32BE(16),size);assert.equal(data.readUInt32BE(20),size);
+  }
+  assert.match(html, /rel="apple-touch-icon" href="icons\/icon-180\.png"/);
+  assert.match(html, /id="install"/);
+  assert.match(html, /id="install-guide"/);
+  assert.match(app, /beforeinstallprompt/);
+  assert.match(app, /Add to Home Screen/);
+});
+
 test('story headings keep their full text width and scroll skew reuses one tween', () => {
   const css = read('style.css');
   const app = read('app.js');
@@ -44,7 +63,7 @@ test('the deployment build is Node-based and emits the complete static app', () 
   assert.equal(vercel.outputDirectory, 'dist');
   assert.match(read('netlify.toml'), /publish = "dist"/);
   execFileSync(process.execPath, ['scripts/build.js'], { cwd: root, stdio: 'pipe' });
-  for (const file of ['index.html', 'style.css', 'app.js', 'manifest.json', 'icon.svg', 'sw.js', 'lib/three.min.js', 'lib/gsap.min.js', 'lib/ScrollTrigger.min.js', 'lib/lenis.min.js']) {
+  for (const file of ['index.html', 'style.css', 'app.js', 'manifest.json', 'icon.svg', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'sw.js', 'lib/three.min.js', 'lib/gsap.min.js', 'lib/ScrollTrigger.min.js', 'lib/lenis.min.js']) {
     assert.ok(fs.existsSync(path.join(root, 'dist', file)), `dist/${file} is ready to deploy`);
   }
 });

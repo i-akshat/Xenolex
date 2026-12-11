@@ -12,6 +12,12 @@ npm start
 
 Then open <http://127.0.0.1:3000>. Translation providers need an internet connection. Without a key, Xenolex tries its Google Translate and MyMemory fallbacks. These are third-party services: text you submit may be sent to them. The app does not run a translation model locally.
 
+## Install the app
+
+Open Xenolex on its HTTPS deployment and use **Install** in the header. On iPhone or iPad, tap **Install**, then choose **Share → Add to Home Screen**. The app shell and visual libraries are cached for offline use after the first visit; translation still needs a connection.
+
+On desktop browsers that support installation, the button opens the native install prompt. In browsers without that prompt, it explains where to find **Install app** in the browser menu. The installed app launches in its own window and uses the same device icons.
+
 ## Install the GitHub npm package
 
 The release workflow publishes the app as [`@i-akshat/xenolex`](https://github.com/i-akshat/Xenolex/pkgs/npm/xenolex). GitHub Packages requires npm authentication, including for public packages. Add a GitHub classic personal access token with `read:packages` to your local npm config; do not commit the token:

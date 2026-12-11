@@ -1,6 +1,6 @@
 {
   "name": "@i-akshat/xenolex",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "A local-first, installable language translation experience.",
   "license": "MIT",
   "engines": { "node": ">=18" },
@@ -12,7 +12,7 @@
     "package:release": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build.ps1"
   },
   "bin": { "xenolex": "bin/xenolex.js" },
-  "files": ["index.html", "style.css", "app.js", "server.js", "manifest.json", "icon.svg", "sw.js", "lib/", "bin/", "README.md", "LICENSE", "THIRD-PARTY-NOTICES.md", ".env.example"],
+  "files": ["index.html", "style.css", "app.js", "server.js", "manifest.json", "icon.svg", "icons/", "sw.js", "lib/", "bin/", "README.md", "LICENSE", "THIRD-PARTY-NOTICES.md", ".env.example"],
   "publishConfig": { "registry": "https://npm.pkg.github.com" },
   "repository": { "type": "git", "url": "https://github.com/i-akshat/Xenolex.git" },
   "bugs": { "url": "https://github.com/i-akshat/Xenolex/issues" },

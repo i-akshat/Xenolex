@@ -9,7 +9,7 @@ New-Item -ItemType Directory -Path $dist -Force | Out-Null
 if (Test-Path -LiteralPath $stage) { Remove-Item -LiteralPath $stage -Recurse -Force }
 if (Test-Path -LiteralPath $archive) { Remove-Item -LiteralPath $archive -Force }
 New-Item -ItemType Directory -Path $stage -Force | Out-Null
-$include = @('index.html','style.css','app.js','server.js','manifest.json','icon.svg','sw.js','vercel.json','netlify.toml','README.md','LICENSE','THIRD-PARTY-NOTICES.md','package.json','.env.example','bin','lib','scripts','tests')
+$include = @('index.html','style.css','app.js','server.js','manifest.json','icon.svg','icons','sw.js','vercel.json','netlify.toml','README.md','LICENSE','THIRD-PARTY-NOTICES.md','package.json','.env.example','bin','lib','scripts','tests')
 foreach ($item in $include) {
   $source = Join-Path $root $item
   if (Test-Path -LiteralPath $source) { Copy-Item -LiteralPath $source -Destination $stage -Recurse -Force }
