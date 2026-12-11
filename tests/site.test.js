@@ -51,7 +51,7 @@ test('Xenolex credits Akshat Verma in the primary header and author metadata', (
   assert.match(html, /<nav aria-label="Main navigation">[\s\S]*?class="maker-credit" aria-label="Created by Akshat Verma"[\s\S]*?<strong>AKSHAT VERMA<\/strong>/);
   assert.match(html, /<meta name="author" content="Akshat Verma">/);
   assert.match(css, /\.maker-credit\{display:grid/);
-  assert.match(css, /@media\(max-width:700px\)\{nav\{padding:14px 5vw;grid-template-columns:1fr auto\}/);
+  assert.match(css, /@media\(max-width:700px\)\{nav\{padding:14px 5vw;grid-template-columns:minmax\(0,1fr\) auto/);
   assert.match(readme, /self-contained web app by Akshat Verma/);
 });
 
