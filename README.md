@@ -12,6 +12,24 @@ npm start
 
 Then open <http://127.0.0.1:3000>. Translation providers need an internet connection. Without a key, Xenolex tries its Google Translate and MyMemory fallbacks. These are third-party services: text you submit may be sent to them. The app does not run a translation model locally.
 
+## Install the GitHub npm package
+
+The release workflow publishes the app as [`@i-akshat/xenolex`](https://github.com/i-akshat/Xenolex/pkgs/npm/xenolex). GitHub Packages requires npm authentication, including for public packages. Add a GitHub classic personal access token with `read:packages` to your local npm config; do not commit the token:
+
+```ini
+@i-akshat:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=YOUR_GITHUB_TOKEN
+```
+
+Then install and run it:
+
+```sh
+npm install --global @i-akshat/xenolex
+xenolex
+```
+
+Open <http://127.0.0.1:3000>. Set `PORT` to use another local port. You can also download the ZIP from the GitHub Releases page without npm setup.
+
 For richer explanations, set `ANTHROPIC_API_KEY` in your shell before starting the server. The server keeps that key out of browser requests. Do not put a real key in source control. If you enter a key in the page instead, the browser stores it in local storage on that device and sends it directly to Anthropic.
 
 PowerShell:
@@ -34,7 +52,7 @@ npm test
 npm run check
 ```
 
-On Windows, `npm run build` creates `dist/Xenolex-v0.1.1.zip`. The ZIP contains the app, server, source, tests, and bundled libraries. Push a `v*` tag matching `package.json` to run the GitHub Release workflow; it tests, builds the ZIP, and attaches the archive and SHA-256 checksum to the release.
+On Windows, `npm run build` creates a versioned ZIP. The ZIP contains the app, server, source, tests, and bundled libraries. Push a `v*` tag matching `package.json` to run the GitHub Release workflow; it tests, builds the ZIP, publishes the npm package to GitHub Packages, and attaches the archive and SHA-256 checksum to the release.
 
 ## Bundled libraries
 

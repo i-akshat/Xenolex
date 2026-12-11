@@ -7,7 +7,7 @@ $archive = Join-Path $dist "Xenolex-v$version.zip"
 
 if (Test-Path -LiteralPath $dist) { Remove-Item -LiteralPath $dist -Recurse -Force }
 New-Item -ItemType Directory -Path $stage -Force | Out-Null
-$include = @('index.html','style.css','app.js','server.js','manifest.json','icon.svg','sw.js','README.md','LICENSE','THIRD-PARTY-NOTICES.md','package.json','.env.example','lib','scripts','tests')
+$include = @('index.html','style.css','app.js','server.js','manifest.json','icon.svg','sw.js','README.md','LICENSE','THIRD-PARTY-NOTICES.md','package.json','.env.example','bin','lib','scripts','tests')
 foreach ($item in $include) {
   $source = Join-Path $root $item
   if (Test-Path -LiteralPath $source) { Copy-Item -LiteralPath $source -Destination $stage -Recurse -Force }
