@@ -79,6 +79,11 @@ nav button,.mini,select{background:#ffffff0f;border:1px solid #fff3;color:var(--
 .dots i{width:8px;height:8px;border-radius:50%;background:#fff3;transition:.4s}.dots i.on{background:var(--b);box-shadow:0 0 14px var(--b);transform:scale(1.6)}
 :focus-visible{outline:2px solid var(--b);outline-offset:3px}
 .chap,.hero h1,.sub{text-shadow:0 2px 30px #05060dcc}
+/* Keep the story type on its own measured line so the clipped gradient never
+   cuts long chapter titles as the viewport or scroll position changes. */
+.chap{width:min(900px,86vw);max-width:none;left:clamp(20px,7vw,120px);bottom:clamp(72px,12vh,140px)}
+.chap h2{display:inline-block;width:max-content;max-width:100%;font-size:clamp(3rem,10.5vw,8.5rem);line-height:.98;letter-spacing:-.04em}
+.chap p{max-width:min(440px,100%)}
 @media(max-width:700px){#snd{display:none}}
 
 h1 em{background:none;color:inherit}

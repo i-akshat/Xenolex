@@ -19,9 +19,20 @@ test('the landing page loads its runtime libraries from the local bundle', () =>
 
 test('the offline shell lists local files and has no remote cache entries', () => {
   const worker = read('sw.js');
-  assert.match(worker, /caches\.open\('xenolex-v\d+'/);
+  assert.match(worker, /const CACHE='xenolex-v\d+'/);
+  assert.match(worker, /caches\.open\(CACHE\)/);
+  assert.match(worker, /key!==CACHE/);
   assert.match(worker, /\['\.\/','index\.html','style\.css','app\.js','manifest\.json','icon\.svg'/);
   assert.doesNotMatch(worker, /https?:\/\//);
+});
+
+test('story headings keep their full text width and scroll skew reuses one tween', () => {
+  const css = read('style.css');
+  const app = read('app.js');
+  assert.match(css, /\.chap h2\{[^}]*width:max-content;max-width:100%/);
+  assert.match(css, /\.chap\{width:min\(900px,86vw\)/);
+  assert.match(app, /gsap\.quickTo\(scrollWarp,'skew'/);
+  assert.doesNotMatch(app, /gsap\.to\('\.hcard,\.marq'/);
 });
 
 test('README accurately documents third-party translation requests and key storage', () => {

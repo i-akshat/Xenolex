@@ -15,7 +15,10 @@ $('#loader').style.clipPath='inset(0)';$('#skip').onclick=()=>lt.timeScale(10);i
 (function split(n){[...n.childNodes].forEach(c=>{if(c.nodeType==3){const f=document.createDocumentFragment();[...c.textContent].forEach(ch=>{const s=document.createElement('span');s.className='ch';s.innerHTML=ch==' '?'&nbsp;':ch;f.append(s)});c.replaceWith(f)}else if(c.nodeType==1&&c.tagName!='BR')split(c)})})($('#title'));
 $$('#title em .ch').forEach((c,i,l)=>c.style.color=gsap.utils.interpolate(['#00e5ff','#7c5cff','#ff4fa3'],i/(l.length-1)));
 /* ---------- Lenis + ScrollTrigger ---------- */
-const lenis=new Lenis({lerp:.075,smoothWheel:true});lenis.stop();lenis.on('scroll',e=>{ScrollTrigger.update();navHide(e);const s=gsap.utils.clamp(-7,7,e.velocity*-.35);gsap.to('.hcard,.marq',{skewX:s,duration:.5,ease:'power3.out',overwrite:'auto'})});
+const lenis=new Lenis({lerp:.075,smoothWheel:true});lenis.stop();
+const scrollWarp={skew:0};
+const easeScrollWarp=gsap.quickTo(scrollWarp,'skew',{duration:.45,ease:'power3.out',onUpdate:()=>gsap.set('.hcard,.marq',{skewX:scrollWarp.skew})});
+lenis.on('scroll',e=>{ScrollTrigger.update();navHide(e);easeScrollWarp(gsap.utils.clamp(-7,7,e.velocity*-.35))});
 gsap.ticker.add(t=>lenis.raf(t*1000));gsap.ticker.lagSmoothing(0);
 $$('a[href^="#"]').forEach(a=>a.onclick=e=>{e.preventDefault();lenis.scrollTo(a.getAttribute('href'),{duration:1.8})});
 addEventListener('load',()=>ScrollTrigger.refresh());
