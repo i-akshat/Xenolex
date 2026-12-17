@@ -127,3 +127,8 @@ body.hot #cur{width:70px;height:70px;margin:-35px;background:#00e5ff44}
 @keyframes gateway-pulse{50%{transform:scale(.55);opacity:.55}}
 @media(max-width:700px){.gateway{grid-template-columns:1fr;align-items:end;padding:15vh 7vw 14vh;min-height:95svh}.gateway::before{inset:6% 3%;border-radius:28px}.gateway::after{left:50%;top:34%;width:110vw}.gateway-copy{grid-column:1;align-self:end;justify-self:start;width:min(460px,100%);padding:0 0 50px}.gateway h2{font-size:clamp(3.4rem,14vw,5.8rem)}.gateway-sub{max-width:330px;margin:18px 0 24px}.gateway-label{left:7vw;right:7vw;bottom:28px;letter-spacing:.14em;font-size:.52rem}}
 @media(prefers-reduced-motion:reduce){.gateway-cue-orb::after{animation:none}}
+
+/* Small interaction feedback that keeps the existing visual system intact. */
+nav button:active,.mini:active,.acts button:active,.chips button:active{filter:brightness(.82)}
+.hcard:focus-visible{outline:2px solid var(--b);outline-offset:5px}
+@media(prefers-reduced-motion:reduce){.ring,.gateway-cue-orb::after{animation:none!important}.hcard,.btn,nav button,.mini,.chips button,.acts button{transition:none!important}}

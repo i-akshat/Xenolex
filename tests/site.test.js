@@ -11,7 +11,7 @@ const read = (name) => fs.readFileSync(path.join(root, name), 'utf8');
 
 test('the landing page loads its runtime libraries from the local bundle', () => {
   const html = read('index.html');
-  for (const file of ['lib/three.min.js', 'lib/gsap.min.js', 'lib/ScrollTrigger.min.js', 'lib/lenis.min.js', 'app.js']) {
+  for (const file of ['lib/three.min.js', 'lib/gsap.min.js', 'lib/ScrollTrigger.min.js', 'lib/lenis.min.js', 'lib/text-chunks.js', 'app.js']) {
     assert.ok(fs.existsSync(path.join(root, file)), file + ' exists');
     assert.ok(html.includes('src="' + file + '"'), file + ' is loaded locally');
   }
@@ -79,7 +79,7 @@ test('the deployment build is Node-based and emits the complete static app', () 
   assert.equal(vercel.outputDirectory, 'dist');
   assert.match(read('netlify.toml'), /publish = "dist"/);
   execFileSync(process.execPath, ['scripts/build.js'], { cwd: root, stdio: 'pipe' });
-  for (const file of ['index.html', 'style.css', 'app.js', 'manifest.json', 'icon.svg', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'sw.js', 'lib/three.min.js', 'lib/gsap.min.js', 'lib/ScrollTrigger.min.js', 'lib/lenis.min.js']) {
+  for (const file of ['index.html', 'style.css', 'app.js', 'manifest.json', 'icon.svg', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'sw.js', 'lib/three.min.js', 'lib/gsap.min.js', 'lib/ScrollTrigger.min.js', 'lib/lenis.min.js', 'lib/text-chunks.js']) {
     assert.ok(fs.existsSync(path.join(root, 'dist', file)), `dist/${file} is ready to deploy`);
   }
 });

@@ -1,7 +1,7 @@
 // Bump this whenever a deployed shell asset changes so installed clients
 // discard the previous offline copy instead of keeping stale UI.
-const CACHE='xenolex-v10';
-const FILES=['./','index.html','style.css','app.js','manifest.json','icon.svg','icons/icon-180.png','icons/icon-192.png','icons/icon-512.png','lib/three.min.js','lib/gsap.min.js','lib/ScrollTrigger.min.js','lib/lenis.min.js'];
+const CACHE='xenolex-v11';
+const FILES=['./','index.html','style.css','app.js','manifest.json','icon.svg','icons/icon-180.png','icons/icon-192.png','icons/icon-512.png','lib/three.min.js','lib/gsap.min.js','lib/ScrollTrigger.min.js','lib/lenis.min.js','lib/text-chunks.js'];
 
 self.addEventListener('install',event=>event.waitUntil(
   caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting())
