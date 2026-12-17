@@ -11,7 +11,7 @@ const read = (name) => fs.readFileSync(path.join(root, name), 'utf8');
 
 test('the landing page loads its runtime libraries from the local bundle', () => {
   const html = read('index.html');
-  for (const file of ['lib/three.min.js', 'lib/gsap.min.js', 'lib/ScrollTrigger.min.js', 'lib/lenis.min.js', 'lib/text-chunks.js', 'app.js']) {
+  for (const file of ['lib/three.min.js', 'lib/gsap.min.js', 'lib/ScrollTrigger.min.js', 'lib/lenis.min.js', 'lib/text-chunks.js', 'lib/translation-client.js', 'app.js']) {
     assert.ok(fs.existsSync(path.join(root, file)), file + ' exists');
     assert.ok(html.includes('src="' + file + '"'), file + ' is loaded locally');
   }
@@ -24,6 +24,7 @@ test('the offline shell lists local files and has no remote cache entries', () =
   assert.match(worker, /caches\.open\(CACHE\)/);
   assert.match(worker, /key!==CACHE/);
   assert.match(worker, /\['\.\/','index\.html','style\.css','app\.js','manifest\.json','icon\.svg'/);
+  assert.match(worker, /lib\/translation-client\.js/);
   assert.doesNotMatch(worker, /https?:\/\//);
 });
 
@@ -59,7 +60,7 @@ test('the translator has no browser Claude key control or direct-key flow', () =
   const html=read('index.html'), app=read('app.js');
   assert.doesNotMatch(html, /Claude API key|id="key"/i);
   assert.doesNotMatch(app, /viaClaude|ln_key|anthropic-dangerous-direct-browser-access/);
-  assert.match(app, /if\(location\.protocol\.startsWith\('http'\)\)/);
+  assert.match(app, /location\.protocol\.startsWith\('http'\).*location\.hostname\.endsWith\('\.github\.io'\)/);
 });
 
 test('story headings keep their full text width and scroll skew reuses one tween', () => {
@@ -87,7 +88,7 @@ test('the deployment build is Node-based and emits the complete static app', () 
   assert.equal(vercel.outputDirectory, 'dist');
   assert.match(read('netlify.toml'), /publish = "dist"/);
   execFileSync(process.execPath, ['scripts/build.js'], { cwd: root, stdio: 'pipe' });
-  for (const file of ['index.html', 'style.css', 'app.js', 'manifest.json', 'icon.svg', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'sw.js', 'lib/three.min.js', 'lib/gsap.min.js', 'lib/ScrollTrigger.min.js', 'lib/lenis.min.js', 'lib/text-chunks.js']) {
+  for (const file of ['index.html', 'style.css', 'app.js', 'manifest.json', 'icon.svg', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'sw.js', 'lib/three.min.js', 'lib/gsap.min.js', 'lib/ScrollTrigger.min.js', 'lib/lenis.min.js', 'lib/text-chunks.js', 'lib/translation-client.js']) {
     assert.ok(fs.existsSync(path.join(root, 'dist', file)), `dist/${file} is ready to deploy`);
   }
 });

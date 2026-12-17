@@ -104,6 +104,12 @@ const AP=[],AT=[],AO=[];for(let n=0;n<44;n++){const a=H[Math.random()*24|0],b=H[
 const ag=new THREE.BufferGeometry();ag.setAttribute('position',new THREE.BufferAttribute(new Float32Array(AP),3));ag.setAttribute('aT',new THREE.BufferAttribute(new Float32Array(AT),1));ag.setAttribute('aO',new THREE.BufferAttribute(new Float32Array(AO),1));
 G.add(new THREE.LineSegments(ag,new THREE.ShaderMaterial({...add,uniforms:U,vertexShader:`attribute float aT;attribute float aO;varying float vT;varying float vO;void main(){vT=aT;vO=aO;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
 fragmentShader:`uniform float uT,uFade;uniform vec3 uA,uB;varying float vT;varying float vO;void main(){float x=fract(vT-uT*.35-vO);float a=(smoothstep(.3,0.,x)*.95+.05)*uFade;gl_FragColor=vec4(mix(uA,uB,vT)*1.5,a);}`})));
+/* A separate meaning constellation rises behind the language gallery. */
+const semanticFx={level:0,spin:0},semantic=new THREE.Group();semantic.visible=false;S.add(semantic);
+const semanticGeo=new THREE.IcosahedronGeometry(1.18,2),semanticWire=new THREE.LineSegments(new THREE.WireframeGeometry(semanticGeo),new THREE.ShaderMaterial({transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,uniforms:{uT:{value:0},uLevel:{value:0},uA:{value:new THREE.Color('#00e5ff')},uB:{value:new THREE.Color('#ff4fa3')}},vertexShader:`uniform float uT;varying float vWave;void main(){vWave=.5+.5*sin(position.x*4.2+position.y*5.1+position.z*3.7+uT*.8);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`uniform float uLevel;uniform vec3 uA,uB;varying float vWave;void main(){vec3 c=mix(uA,uB,vWave);gl_FragColor=vec4(c*(.7+vWave*1.5),uLevel*(.12+vWave*.33));}`}));semantic.add(semanticWire);
+const semanticNodes=new THREE.Points(semanticGeo,new THREE.PointsMaterial({color:'#d5edff',size:.045,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,sizeAttenuation:true}));semantic.add(semanticNodes);
+const semanticOrbits=[];for(let i=0;i<3;i++){const orbit=new THREE.Mesh(new THREE.TorusGeometry(1.55+i*.17,.006+i*.002,5,144),new THREE.MeshBasicMaterial({color:[0x00e5ff,0x7c5cff,0xff4fa3][i],transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));orbit.rotation.set(.45+i*.52,.25+i*.8,.2+i*.55);semantic.add(orbit);semanticOrbits.push(orbit)}
+semantic.position.set(0,.05,-.4);
 /* Between Worlds: a scroll-driven 3D translation corridor */
 const portalFx={level:0,travel:0},portalRings=[],portalPositions=[],portalColors=[],portalPhases=[];
 const portalCount=LITE?5:k?10:7,portalBaseW=innerWidth<800?1.55:2.05,portalBaseH=innerWidth<800?1.3:1.6;
@@ -195,7 +201,7 @@ gl.hover=()=>{G.updateMatrixWorld();let best=-1,bd=34,bx2=0,by2=0;if(U.uFade.val
  sm.x+=(m.x-sm.x)*.05;sm.y+=(m.y-sm.y)*.05;G.rotation.y=reducedMotion?sc.rot+sc.fy:t*.06+sc.rot+sm.x*.5+sc.fy;G.rotation.x=reducedMotion?sc.rx:sc.rx+sm.y*.3;
  rings.forEach((rm,idx)=>{if(!reducedMotion)rm.rotation.z+=rm.userData.sp*.004*(1+vel*2);rm.scale.setScalar(1+U.uM.value*(.28+idx*.08))});
  stars.rotation.y=(reducedMotion?0:t*.005)+sm.x*.08;stars.rotation.x=sm.y*.05;
- GG.rotation.y=reducedMotion?sc.rot*.15:-t*.01+sc.rot*.15;GG.children.forEach(s=>s.position.y=s.userData.y+(reducedMotion?0:Math.sin(t*.5+s.userData.p)*.5));portal.position.z=portalFx.travel;portal.position.x=innerWidth<800?0:-1.55;portal.rotation.y=reducedMotion?0:Math.sin(t*.16)*.035;portal.rotation.x=reducedMotion?0:Math.cos(t*.13)*.018;portalLines.material.uniforms.uT.value=reducedMotion?0:t;portalLines.material.uniforms.uGate.value=portalFx.level*(.62+.38*Math.sin(t*2.));ribbons.forEach((r,i)=>{r.material.uniforms.uT.value=reducedMotion?0:t+i*.13;r.material.uniforms.uGate.value=portalFx.level});aperture.material.uniforms.uT.value=reducedMotion?0:t;aperture.material.uniforms.uGate.value=portalFx.level;portalDust.material.uniforms.uT.value=reducedMotion?0:t;portalDust.material.uniforms.uGate.value=portalFx.level;portalDust.material.uniforms.uPR.value=PRc;
+ GG.rotation.y=reducedMotion?sc.rot*.15:-t*.01+sc.rot*.15;GG.children.forEach(s=>s.position.y=s.userData.y+(reducedMotion?0:Math.sin(t*.5+s.userData.p)*.5));semantic.visible=semanticFx.level>.004;semantic.rotation.y=semanticFx.spin+(reducedMotion?0:t*.035);semantic.rotation.x=reducedMotion?.08:Math.sin(t*.13)*.12;semanticWire.material.uniforms.uT.value=reducedMotion?0:t;semanticWire.material.uniforms.uLevel.value=semanticFx.level;semanticNodes.material.opacity=semanticFx.level*.78;semanticOrbits.forEach((orbit,i)=>{orbit.material.opacity=semanticFx.level*(.16+i*.035);if(!reducedMotion)orbit.rotation.z+=.0015*(i%2?1:-1)});portal.position.z=portalFx.travel;portal.position.x=innerWidth<800?0:-1.55;portal.rotation.y=reducedMotion?0:Math.sin(t*.16)*.035;portal.rotation.x=reducedMotion?0:Math.cos(t*.13)*.018;portalLines.material.uniforms.uT.value=reducedMotion?0:t;portalLines.material.uniforms.uGate.value=portalFx.level*(.62+.38*Math.sin(t*2.));ribbons.forEach((r,i)=>{r.material.uniforms.uT.value=reducedMotion?0:t+i*.13;r.material.uniforms.uGate.value=portalFx.level});aperture.material.uniforms.uT.value=reducedMotion?0:t;aperture.material.uniforms.uGate.value=portalFx.level;portalDust.material.uniforms.uT.value=reducedMotion?0:t;portalDust.material.uniforms.uGate.value=portalFx.level;portalDust.material.uniforms.uPR.value=PRc;
  C.position.set(sm.x*1.2+rig.dx,-sm.y*.8+rig.dy,rig.intro+rig.dz);C.lookAt(0,0,0);R.render(S,C);if((bf++&1)==0)bx.drawImage(R.domElement,0,0,BC.width,BC.height);if(bf%3==0)gl.hover();requestAnimationFrame(loop)})();
 })()}catch(e){$('#gl').style.display='none';$('#bloom').style.display='none'}
 /* ---------- Reveals, gallery, marquee ---------- */
@@ -203,6 +209,8 @@ $$('[data-split]').forEach(el=>{el.innerHTML=el.textContent.split(' ').map(x=>`<
 const LG=[["नमस्ते","Hindi","namaste"],["こんにちは","Japanese","konnichiwa"],["مرحبا","Arabic","marhaba"],["안녕하세요","Korean","annyeonghaseyo"],["Привет","Russian","privet"],["你好","Mandarin","nǐ hǎo"],["Jambo","Swahili","jambo"],["Γειά σου","Greek","yassou"],["வணக்கம்","Tamil","vaṇakkam"],["שלום","Hebrew","shalom"],["สวัสดี","Thai","sawasdee"],["Merhaba","Turkish","merhaba"],["Aloha","Hawaiian","aloha"],["Ahoj","Czech","ahoy"]];
 LG.forEach(([g,n,r])=>{const d=document.createElement('div');d.className='hcard';d.setAttribute('role','button');d.setAttribute('aria-label',n+': '+g+', pronounced '+r+'. Select to translate.');d.tabIndex=0;d.innerHTML=`<small>${n}</small><b>${g}</b><small>${r}</small>`;const select=()=>{lenis.scrollTo('#translate',{duration:reducedMotion?0:1.6});setTimeout(()=>load(g),reducedMotion?0:1500)};d.onclick=select;d.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select()}};$('#track').append(d)});
 const trk=$('#track');gsap.to(trk,{x:()=>-(trk.scrollWidth-innerWidth+innerWidth*.08),ease:'none',scrollTrigger:{trigger:'.hgal',start:'top top',end:()=>'+='+trk.scrollWidth,pin:true,scrub:1,invalidateOnRefresh:true}});
+const semanticFlight=gsap.timeline({scrollTrigger:{trigger:'.hgal',start:'top top',end:()=>'+='+trk.scrollWidth,scrub:1,invalidateOnRefresh:true}});
+semanticFlight.to(semanticFx,{level:1,spin:Math.PI*.75,duration:.42,ease:'none'},0).fromTo('.scene-readout',{opacity:0,y:12},{opacity:.85,y:0,duration:.2,ease:'none'},.16).to(semanticFx,{level:0,spin:Math.PI*1.8,duration:.58,ease:'none'},.42).to('.scene-readout',{opacity:0,y:-8,duration:.2,ease:'none'},.8);
 $$('.stats b').forEach(b=>{const o={v:0};gsap.to(o,{v:+b.dataset.n,duration:2.2,ease:'power3.out',scrollTrigger:{trigger:b,start:'top 85%'},onUpdate:()=>b.textContent=Math.round(o.v).toLocaleString()+(b.dataset.n>100?'+':'')})});
 $$('.stats .rv').forEach(e=>gsap.from(e,{y:90,opacity:0,duration:1.2,ease:'expo.out',scrollTrigger:{trigger:e,start:'top 85%'}}));
 gsap.from('.panel',{scale:.85,opacity:0,y:100,duration:1.4,ease:'expo.out',scrollTrigger:{trigger:'#translate',start:'top 60%'}});
@@ -211,35 +219,28 @@ gsap.to(mq,{xPercent:-50,ease:'none',scrollTrigger:{trigger:'.marq',start:'top b
 $$('.tilt').forEach(e=>{e.onpointermove=ev=>{const r=e.getBoundingClientRect();gsap.to(e,{rotateY:((ev.clientX-r.left)/r.width-.5)*10,rotateX:-((ev.clientY-r.top)/r.height-.5)*10,transformPerspective:900,duration:.4})};e.onpointerleave=()=>gsap.to(e,{rotateX:0,rotateY:0,duration:.8,ease:'elastic.out(1,.5)'})});
 $$('.mag').forEach(e=>{e.onpointermove=ev=>{const r=e.getBoundingClientRect();gsap.to(e,{x:(ev.clientX-r.left-r.width/2)*.3,y:(ev.clientY-r.top-r.height/2)*.4,duration:.3})};e.onpointerleave=()=>gsap.to(e,{x:0,y:0,duration:.8,ease:'elastic.out(1,.4)'})});
 /* ---------- Translator ---------- */
-const nm=c=>{try{return new Intl.DisplayNames(['en'],{type:'language'}).of(c)||c}catch(_){return c}};
 const tmo=(u,o={},ms=12000)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);return fetch(u,{...o,signal:c.signal}).finally(()=>clearTimeout(t))};
-const QUICK='Translation fallback: the text is translated without an AI-generated cultural explanation.';
-const chunkText=window.XenolexChunkText;
-async function viaGoogle(text){const sl=$('#from').value||'auto',parts=chunkText(text,800),translations=[];let pr='',lg;
- for(const part of parts){const r=await tmo('https://translate.googleapis.com/translate_a/single?client=gtx&sl='+sl+'&tl=en&dt=t&dt=rm&q='+encodeURIComponent(part.text));if(!r.ok)throw Error('HTTP '+r.status);const j=await r.json(),seg=j[0]||[];
-  translations.push(seg.filter(s=>s&&s[0]).map(s=>s[0]).join('').trim());const l=seg[seg.length-1];pr+=(l&&l[0]==null&&l[3])||'';lg=lg||j[2]}
- return{language:nm(lg||sl),translation:chunkText.joinTranslated(parts,translations),pronunciation:pr,explanation:lg=='en'?'This already looks like English.':QUICK}}
-async function viaMM(text){const parts=chunkText(text,450),translations=[];let det;for(const part of parts){const r=await tmo('https://api.mymemory.translated.net/get?q='+encodeURIComponent(part.text)+'&langpair='+($('#from').value||'Autodetect')+'|en');if(!r.ok)throw Error('HTTP '+r.status);const j=await r.json();translations.push(j.responseData?.translatedText||'');det=det||j.responseData?.detectedLanguage}
- return{language:det?(det.length<=5?nm(det):det):'Auto-detected',translation:chunkText.joinTranslated(parts,translations),pronunciation:'',explanation:QUICK}}
-async function run0(text){const errs=[];
- for(const[n,f]of[['google',()=>viaGoogle(text)],['mymemory',()=>viaMM(text)]]){try{const d=await f();if(d&&String(d.translation||'').trim())return d;errs.push(n+': empty result')}catch(e){errs.push(n+': '+(e.name=='AbortError'?'timeout':e.message))}}
- throw Error(navigator.onLine?'every translation engine failed ('+errs.join('; ')+')':'you appear to be offline')}
+const translationClient=window.XenolexTranslation.createTranslationClient({splitText:window.XenolexChunkText,joinTranslated:window.XenolexChunkText.joinTranslated});
 async function run(text){
-  if(location.protocol.startsWith('http')){if(text.length<=4000){try{const o=$('#from').selectedOptions[0],r=await tmo('/api/translate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text,from:$('#from').value?o.text:''})},45000);if(r.ok){const data=await r.json();if(data&&String(data.translation||'').trim()&&String(data.language||'').trim())return data}}catch(_){}}}
- return run0(text)
+  if(location.protocol.startsWith('http')&&!location.hostname.endsWith('.github.io')&&location.hostname!=='github.io'&&text.length<=4000){try{const o=$('#from').selectedOptions[0],r=await tmo('/api/translate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text,from:$('#from').value?o.text:''})},45000);if(r.ok){const data=await r.json();if(data&&String(data.translation||'').trim()&&String(data.language||'').trim())return data}}catch(_){}}
+  return translationClient.translate(text,{source:$('#from').value,sourceName:$('#from').selectedOptions[0]?.text,onProgress:progress=>{
+   if(progress.stage==='cache'){step.textContent='Restored from this session';meter.style.width='100%';return}
+   const current=Math.min(progress.total||1,progress.completed||0),percent=18+Math.round(current/Math.max(1,progress.total||1)*72);
+   step.textContent=(progress.provider||'Translation service')+' · part '+Math.min(current+1,progress.total||1)+' of '+(progress.total||1);meter.style.width=percent+'%';
+  }})
 }
 const input=$('#in'),charCount=$('#char-count'),state=$('#translate-state'),step=$('#translate-step'),meter=state.querySelector('.state-meter i');
 function updateCount(){const count=typeof Intl.Segmenter==='function'?Array.from(new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(input.value)).length:Array.from(input.value).length;charCount.textContent=count.toLocaleString()+' '+(count===1?'character':'characters')}
 input.addEventListener('input',updateCount);updateCount();
 $('#go').onclick=async()=>{const t=input.value.trim();if(!t)return;const b=$('#go'),panel=$('.panel'),stages=['Detecting the language','Translating every segment','Reassembling the complete meaning'];let stage=0;
  b.disabled=true;b.textContent='Translating the full passage…';panel.setAttribute('aria-busy','true');state.hidden=false;step.textContent=stages[0];meter.style.width='18%';
- const progress=setInterval(()=>{stage=Math.min(stage+1,stages.length-1);step.textContent=stages[stage];meter.style.width=['18%','47%','76%'][stage]},1800);
+ step.textContent=stages[stage];
  gsap.fromTo(state,{y:10,opacity:0},{y:0,opacity:1,duration:.45,ease:'power3.out'});gsap.to('.out',{opacity:.42,scale:.985,duration:.3});
  try{const d=await run(t);$('#lang').textContent=d.language;$('#pr').textContent=d.pronunciation?'🔊 '+d.pronunciation:'';$('#ex').textContent=d.explanation;
   scramble($('#tr'),d.translation);step.textContent='Complete translation assembled';meter.style.width='100%';
   gl.pulse&&gl.pulse();gl.word&&gl.word(d.translation);gl.focus&&gl.focus(d.language);beep();save(t);gsap.fromTo('#pr,#ex,#lang',{y:20,opacity:0},{y:0,opacity:1,stagger:.15,duration:.8,delay:.3});
  }catch(e){$('#tr').textContent='Could not translate — '+e.message;$('#ex').textContent='';$('#pr').textContent='';$('#lang').textContent='error';step.textContent='Translation could not be completed';meter.style.width='100%'}
- clearInterval(progress);gsap.to('.out',{opacity:1,scale:1,duration:.5,ease:'back.out(2)'});b.textContent='Translate → English';b.disabled=false;panel.removeAttribute('aria-busy');setTimeout(()=>{state.hidden=true;meter.style.width='0%'},1100)};
+ gsap.to('.out',{opacity:1,scale:1,duration:.5,ease:'back.out(2)'});b.textContent='Translate → English';b.disabled=false;panel.removeAttribute('aria-busy');setTimeout(()=>{state.hidden=true;meter.style.width='0%'},1100)};
 
 /* ---------- v2: examples, history, speech, copy, progress ---------- */
 const ex=[["नमस्ते, आप कैसे हैं?","Hindi"],["Ce n'est pas mon cirque, pas mes singes.","French idiom"],["猿も木から落ちる","Japanese"],["Ujamaa ni msingi wa jamii","Swahili"],["الصبر مفتاح الفرج","Arabic"],["Ich verstehe nur Bahnhof","German"],["Не имей сто рублей, а имей сто друзей","Russian"],["Hasta la vista, compadre","Spanish"]];
