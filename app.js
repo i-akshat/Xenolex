@@ -119,6 +119,15 @@ for(let i=0;i<portalRings.length-1;i++){const color=portalColorA.clone().lerp(po
 const portalGeo=new THREE.BufferGeometry();portalGeo.setAttribute('position',new THREE.Float32BufferAttribute(portalPositions,3));portalGeo.setAttribute('aColor',new THREE.Float32BufferAttribute(portalColors,3));portalGeo.setAttribute('aPhase',new THREE.Float32BufferAttribute(portalPhases,1));
 const portalLines=new THREE.LineSegments(portalGeo,new THREE.ShaderMaterial({transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,uniforms:{uT:{value:0},uGate:{value:0}},vertexShader:`attribute vec3 aColor;attribute float aPhase;uniform float uT;varying vec3 vColor;varying float vPulse;void main(){vColor=aColor;float p=fract(aPhase-uT*.12);vPulse=pow(max(0.,1.-abs(p-.5)*2.),8.);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`uniform float uGate;varying vec3 vColor;varying float vPulse;void main(){gl_FragColor=vec4(vColor*(.7+vPulse*2.),uGate*(.12+vPulse*.78));}`}));
 portalLines.frustumCulled=false;portal.add(portalLines);
+/* Volumetric light ribbons spiral through the rectangular portal as scroll advances. */
+const ribbonCount=LITE?2:3,ribbons=[];
+for(let i=0;i<ribbonCount;i++){
+ const phase=i*Math.PI*2/ribbonCount,points=[];
+ for(let j=0;j<=140;j++){const q=j/140,z=1.25-q*7.2,a=q*Math.PI*3.1+phase;points.push(new THREE.Vector3(Math.cos(a)*(.72+q*.18),Math.sin(a)*(.52+q*.12),z))}
+ const curve=new THREE.CatmullRomCurve3(points),geo=new THREE.TubeGeometry(curve,180,.014+i*.002,5,false),color=portalColorA.clone().lerp(portalColorB,i/Math.max(1,ribbonCount-1));
+ const material=new THREE.ShaderMaterial({transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,uniforms:{uT:{value:0},uGate:{value:0},uColor:{value:color}},vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`uniform float uT,uGate;uniform vec3 uColor;varying vec2 vUv;void main(){float strand=pow(max(0.,sin(vUv.y*6.28318)),2.);float pulse=pow(max(0.,1.-abs(fract(vUv.x-uT*.16)-.5)*2.),10.);float alpha=uGate*(.12+strand*.22+pulse*.8);gl_FragColor=vec4(uColor*(.8+pulse*2.2),alpha);}`});
+ const ribbon=new THREE.Mesh(geo,material);ribbon.frustumCulled=false;portal.add(ribbon);ribbons.push(ribbon);
+}
 /* Inner shader aperture: a flowing glass-light layer within the existing rectangular passage. */
 const aperture=new THREE.Mesh(new THREE.PlaneGeometry(portalBaseW*1.74,portalBaseH*1.68),new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{uT:{value:0},uGate:{value:0},uA:{value:new THREE.Color('#00d9ff')},uB:{value:new THREE.Color('#ff4fa3')}},vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`uniform float uT,uGate;uniform vec3 uA,uB;varying vec2 vUv;void main(){vec2 p=(vUv-.5)*2.;float edge=max(abs(p.x),abs(p.y));float aperture=1.-smoothstep(.72,.99,edge);float wave=.5+.5*sin(p.y*8.-p.x*5.+uT*1.4+sin(p.x*5.+uT)*.8);float core=exp(-dot(p,p)*2.8);vec3 c=mix(uA,uB,clamp(.5+.5*sin(p.x*2.4-p.y*1.8+uT*.55),0.,1.));float a=(.055+wave*.09+core*.12)*aperture*uGate;gl_FragColor=vec4(c*(.75+wave*.6),a);}`}));
 aperture.position.z=-.82;portal.add(aperture);
@@ -186,7 +195,7 @@ gl.hover=()=>{G.updateMatrixWorld();let best=-1,bd=34,bx2=0,by2=0;if(U.uFade.val
  sm.x+=(m.x-sm.x)*.05;sm.y+=(m.y-sm.y)*.05;G.rotation.y=reducedMotion?sc.rot+sc.fy:t*.06+sc.rot+sm.x*.5+sc.fy;G.rotation.x=reducedMotion?sc.rx:sc.rx+sm.y*.3;
  rings.forEach((rm,idx)=>{if(!reducedMotion)rm.rotation.z+=rm.userData.sp*.004*(1+vel*2);rm.scale.setScalar(1+U.uM.value*(.28+idx*.08))});
  stars.rotation.y=(reducedMotion?0:t*.005)+sm.x*.08;stars.rotation.x=sm.y*.05;
- GG.rotation.y=reducedMotion?sc.rot*.15:-t*.01+sc.rot*.15;GG.children.forEach(s=>s.position.y=s.userData.y+(reducedMotion?0:Math.sin(t*.5+s.userData.p)*.5));portal.position.z=portalFx.travel;portal.position.x=innerWidth<800?0:-1.55;portal.rotation.y=reducedMotion?0:Math.sin(t*.16)*.035;portal.rotation.x=reducedMotion?0:Math.cos(t*.13)*.018;portalLines.material.uniforms.uT.value=reducedMotion?0:t;portalLines.material.uniforms.uGate.value=portalFx.level*(.62+.38*Math.sin(t*2.));aperture.material.uniforms.uT.value=reducedMotion?0:t;aperture.material.uniforms.uGate.value=portalFx.level;portalDust.material.uniforms.uT.value=reducedMotion?0:t;portalDust.material.uniforms.uGate.value=portalFx.level;portalDust.material.uniforms.uPR.value=PRc;
+ GG.rotation.y=reducedMotion?sc.rot*.15:-t*.01+sc.rot*.15;GG.children.forEach(s=>s.position.y=s.userData.y+(reducedMotion?0:Math.sin(t*.5+s.userData.p)*.5));portal.position.z=portalFx.travel;portal.position.x=innerWidth<800?0:-1.55;portal.rotation.y=reducedMotion?0:Math.sin(t*.16)*.035;portal.rotation.x=reducedMotion?0:Math.cos(t*.13)*.018;portalLines.material.uniforms.uT.value=reducedMotion?0:t;portalLines.material.uniforms.uGate.value=portalFx.level*(.62+.38*Math.sin(t*2.));ribbons.forEach((r,i)=>{r.material.uniforms.uT.value=reducedMotion?0:t+i*.13;r.material.uniforms.uGate.value=portalFx.level});aperture.material.uniforms.uT.value=reducedMotion?0:t;aperture.material.uniforms.uGate.value=portalFx.level;portalDust.material.uniforms.uT.value=reducedMotion?0:t;portalDust.material.uniforms.uGate.value=portalFx.level;portalDust.material.uniforms.uPR.value=PRc;
  C.position.set(sm.x*1.2+rig.dx,-sm.y*.8+rig.dy,rig.intro+rig.dz);C.lookAt(0,0,0);R.render(S,C);if((bf++&1)==0)bx.drawImage(R.domElement,0,0,BC.width,BC.height);if(bf%3==0)gl.hover();requestAnimationFrame(loop)})();
 })()}catch(e){$('#gl').style.display='none';$('#bloom').style.display='none'}
 /* ---------- Reveals, gallery, marquee ---------- */
@@ -219,13 +228,18 @@ async function run(text){
   if(location.protocol.startsWith('http')){if(text.length<=4000){try{const o=$('#from').selectedOptions[0],r=await tmo('/api/translate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text,from:$('#from').value?o.text:''})},45000);if(r.ok){const data=await r.json();if(data&&String(data.translation||'').trim()&&String(data.language||'').trim())return data}}catch(_){}}}
  return run0(text)
 }
-$('#go').onclick=async()=>{const t=$('#in').value.trim();if(!t)return;const b=$('#go');b.disabled=true;b.textContent='Listening to the world…';
- gsap.to('.out',{opacity:.4,scale:.98,duration:.3});
+const input=$('#in'),charCount=$('#char-count'),state=$('#translate-state'),step=$('#translate-step'),meter=state.querySelector('.state-meter i');
+function updateCount(){const count=typeof Intl.Segmenter==='function'?Array.from(new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(input.value)).length:Array.from(input.value).length;charCount.textContent=count.toLocaleString()+' '+(count===1?'character':'characters')}
+input.addEventListener('input',updateCount);updateCount();
+$('#go').onclick=async()=>{const t=input.value.trim();if(!t)return;const b=$('#go'),panel=$('.panel'),stages=['Detecting the language','Translating every segment','Reassembling the complete meaning'];let stage=0;
+ b.disabled=true;b.textContent='Translating the full passage…';panel.setAttribute('aria-busy','true');state.hidden=false;step.textContent=stages[0];meter.style.width='18%';
+ const progress=setInterval(()=>{stage=Math.min(stage+1,stages.length-1);step.textContent=stages[stage];meter.style.width=['18%','47%','76%'][stage]},1800);
+ gsap.fromTo(state,{y:10,opacity:0},{y:0,opacity:1,duration:.45,ease:'power3.out'});gsap.to('.out',{opacity:.42,scale:.985,duration:.3});
  try{const d=await run(t);$('#lang').textContent=d.language;$('#pr').textContent=d.pronunciation?'🔊 '+d.pronunciation:'';$('#ex').textContent=d.explanation;
-  scramble($('#tr'),d.translation);
+  scramble($('#tr'),d.translation);step.textContent='Complete translation assembled';meter.style.width='100%';
   gl.pulse&&gl.pulse();gl.word&&gl.word(d.translation);gl.focus&&gl.focus(d.language);beep();save(t);gsap.fromTo('#pr,#ex,#lang',{y:20,opacity:0},{y:0,opacity:1,stagger:.15,duration:.8,delay:.3});
- }catch(e){$('#tr').textContent='Could not translate — '+e.message;$('#ex').textContent='';$('#pr').textContent='';$('#lang').textContent='error'}
- gsap.to('.out',{opacity:1,scale:1,duration:.5,ease:'back.out(2)'});b.textContent='Translate → English';b.disabled=false};
+ }catch(e){$('#tr').textContent='Could not translate — '+e.message;$('#ex').textContent='';$('#pr').textContent='';$('#lang').textContent='error';step.textContent='Translation could not be completed';meter.style.width='100%'}
+ clearInterval(progress);gsap.to('.out',{opacity:1,scale:1,duration:.5,ease:'back.out(2)'});b.textContent='Translate → English';b.disabled=false;panel.removeAttribute('aria-busy');setTimeout(()=>{state.hidden=true;meter.style.width='0%'},1100)};
 
 /* ---------- v2: examples, history, speech, copy, progress ---------- */
 const ex=[["नमस्ते, आप कैसे हैं?","Hindi"],["Ce n'est pas mon cirque, pas mes singes.","French idiom"],["猿も木から落ちる","Japanese"],["Ujamaa ni msingi wa jamii","Swahili"],["الصبر مفتاح الفرج","Arabic"],["Ich verstehe nur Bahnhof","German"],["Не имей сто рублей, а имей сто друзей","Russian"],["Hasta la vista, compadre","Spanish"]];
