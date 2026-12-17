@@ -148,6 +148,10 @@ async function viaMM(text){const parts=chunkText(text,450),translations=[];let d
 async function run0(text){const errs=[];
  for(const[n,f]of[['google',()=>viaGoogle(text)],['mymemory',()=>viaMM(text)]]){try{const d=await f();if(d&&String(d.translation||'').trim())return d;errs.push(n+': empty result')}catch(e){errs.push(n+': '+(e.name=='AbortError'?'timeout':e.message))}}
  throw Error(navigator.onLine?'every translation engine failed ('+errs.join('; ')+')':'you appear to be offline')}
+async function run(text){
+ if(text.length<=4000&&location.protocol.startsWith('http')){try{const o=$('#from').selectedOptions[0],r=await tmo('/api/translate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text,from:$('#from').value?o.text:''})});if(r.ok){const data=await r.json();if(data&&String(data.translation||'').trim())return data}}catch(_){}}
+ return run0(text)
+}
 $('#go').onclick=async()=>{const t=$('#in').value.trim();if(!t)return;const b=$('#go');b.disabled=true;b.textContent='Listening to the world…';
  gsap.to('.out',{opacity:.4,scale:.98,duration:.3});
  try{const d=await run(t);$('#lang').textContent=d.language;$('#pr').textContent=d.pronunciation?'🔊 '+d.pronunciation:'';$('#ex').textContent=d.explanation;
