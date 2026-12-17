@@ -158,9 +158,6 @@ nav button:active,.mini:active,.acts button:active,.chips button:active{filter:b
 #go:disabled{opacity:.9}
 .translate-state{display:grid;grid-template-columns:38px minmax(0,1fr) minmax(70px,130px);align-items:center;gap:13px;padding:12px 15px;border:1px solid #ffffff18;border-radius:16px;background:linear-gradient(110deg,#00e5ff0d,#7c5cff12 52%,#ff4fa30b)}
 .translate-state[hidden]{display:none}
-.translator-kicker{margin:0 0 9px;font-size:.56rem;letter-spacing:.2em;color:#eef0ff8c}
-.translation-target{display:inline-flex;align-items:center;gap:9px;padding:9px 12px;border:1px solid #00e5ff35;border-radius:99px;background:#00e5ff0b;color:#d9fbff;font:650 .58rem ui-monospace,monospace;letter-spacing:.16em}
-.translation-target i{width:6px;height:6px;border-radius:50%;background:var(--b);box-shadow:0 0 11px var(--b)}
 .state-orbit{width:30px;height:30px;display:grid;place-items:center;border:1px solid #00e5ff65;border-radius:50%;box-shadow:0 0 20px #00e5ff1c;animation:state-spin 2.8s linear infinite}
 .state-orbit i{width:7px;height:7px;border-radius:50%;background:var(--c);box-shadow:0 0 12px var(--c);transform:translateX(10px)}
 .state-copy{min-width:0;display:grid;gap:4px}.state-copy b{font-size:.78rem;font-weight:650;letter-spacing:.015em}.state-copy small{color:#eef0ff75;font-size:.68rem}
@@ -189,20 +186,3 @@ footer#about{padding:clamp(80px,13vh,150px) 5vw 50px}
 .about-copy .eyebrow{margin:0 0 18px;font-size:.64rem;letter-spacing:.22em}
 .about-copy h2{max-width:740px;font-size:clamp(2.2rem,5.7vw,5rem);line-height:.96;letter-spacing:-.06em;text-wrap:balance;background:linear-gradient(100deg,var(--b) 0%,var(--a) 55%,var(--c) 100%);-webkit-background-clip:text;color:transparent}
 .about-copy>p:last-child{max-width:430px;margin:18px 0 0;color:#eef0ff9e;font-size:1rem;line-height:1.7}
-
-/* Final orbital convergence: a clean typographic landing for the new 3D scene. */
-.finale{min-height:92svh;position:relative;z-index:2;display:grid;align-items:center;overflow:hidden;isolation:isolate;padding:16vh clamp(28px,9vw,150px)}
-.finale::before{content:"";position:absolute;inset:7% 4%;z-index:-1;border:1px solid #ffffff12;border-radius:clamp(28px,6vw,72px);background:radial-gradient(ellipse at 70% 48%,#7c5cff12,transparent 42%),radial-gradient(ellipse at 82% 62%,#ff4fa310,transparent 40%),linear-gradient(110deg,#05060de8 5%,#080a18a8 48%,#05060d4d 100%);box-shadow:inset 0 0 110px #05060d88;pointer-events:none}
-.finale-copy{width:min(900px,100%);position:relative;z-index:2}
-.finale-copy .eyebrow{margin-bottom:clamp(24px,5vh,52px)}
-.finale h2{font-size:clamp(3.6rem,10vw,9rem);line-height:.86;letter-spacing:-.075em;font-weight:820;text-wrap:balance}
-.finale h2 em{font-style:normal;background:linear-gradient(100deg,var(--b),var(--a) 55%,var(--c));-webkit-background-clip:text;color:transparent}
-.finale-copy>p:not(.eyebrow){max-width:480px;margin:28px 0 0;color:#eef0ffb8;font-size:clamp(1rem,1.45vw,1.22rem);line-height:1.75}
-.finale-copy .btn{margin-top:32px}
-.finale-meta,.finale-coordinate{position:absolute;z-index:2;color:#eef0ff8a;font:600 .58rem ui-monospace,monospace;letter-spacing:.22em;text-transform:uppercase}
-.finale-meta{top:12vh;right:clamp(38px,9vw,150px);display:grid;gap:9px;text-align:right}
-.finale-meta span:last-child{color:var(--b)}
-.finale-coordinate{right:clamp(38px,9vw,150px);bottom:12vh;display:flex;align-items:center;gap:10px}
-.finale-coordinate i{width:6px;height:6px;border-radius:50%;background:var(--c);box-shadow:0 0 14px var(--c)}
-@media(max-width:700px){.finale{min-height:86svh;padding:17vh 8vw}.finale::before{inset:5% 3%;border-radius:28px}.finale h2{font-size:clamp(3.3rem,13vw,6.3rem)}.finale-meta{top:10vh;right:8vw;font-size:.52rem}.finale-coordinate{right:8vw;bottom:9vh;font-size:.5rem}}
-@media(prefers-reduced-motion:reduce){.finale-copy > *{transition:none!important}}
