@@ -26,7 +26,7 @@ addEventListener('load',()=>ScrollTrigger.refresh());
 const cc=c=>{const k=new THREE.Color(c);return{r:k.r,g:k.g,b:k.b}};
 const PAL=[['#00e5ff','#ff4fa3','#7c5cff'],['#ffc23d','#8a5cff','#ff4fa3'],['#27ffa0','#3b6bff','#00e5ff']];
 try{(function(){
-const lowPower=innerWidth<800||(navigator.deviceMemory&&navigator.deviceMemory<=4)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4),R=new THREE.WebGLRenderer({canvas:$('#gl'),antialias:true,alpha:true}),PR=Math.min(devicePixelRatio,lowPower?1.5:2);R.setPixelRatio(PR);const BC=$('#bloom'),bx=BC.getContext('2d');let bf=0;
+const lowPower=innerWidth<800||(navigator.deviceMemory&&navigator.deviceMemory<=4)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4),R=new THREE.WebGLRenderer({canvas:$('#gl'),antialias:true,alpha:true}),PR=Math.min(devicePixelRatio,lowPower?1:1.35);R.setPixelRatio(PR);const BC=$('#bloom'),bx=BC.getContext('2d');let bf=0;
 const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(55,1,.1,250),G=new THREE.Group(),portal=new THREE.Group();S.add(G);S.add(portal);
 const LITE=/lite/.test(location.search),k=innerWidth<800?0:1,U={uT:{value:0},uM:{value:0},uV:{value:0},uPulse:{value:0},uPR:{value:PR},uFade:{value:1},uA:{value:new THREE.Color(PAL[0][0])},uB:{value:new THREE.Color(PAL[0][1])},uC:{value:new THREE.Color(PAL[0][2])}};
 const add={transparent:true,blending:THREE.AdditiveBlending,depthWrite:false};
@@ -81,7 +81,7 @@ const rings=ringSpecs.map((spec,idx)=>{
  const satGeo=new THREE.BufferGeometry();satGeo.setAttribute('position',new THREE.Float32BufferAttribute([spec.r,0,0,-spec.r,0,0],3));
  rm.add(new THREE.Points(satGeo,new THREE.ShaderMaterial({...add,uniforms:U,vertexShader:`uniform float uPR;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;gl_PointSize=22.*uPR*(7./-mv.z);}`,fragmentShader:`uniform vec3 uA,uB;uniform float uFade;void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;float a=smoothstep(.5,0.,d);gl_FragColor=vec4(mix(uA,vec3(1.),.6)*1.6,a*a*(.4+.6*uFade));}`})));
  G.add(rm);return rm});
-const N=LITE?3500:lowPower?10000:k?45000:18000,P0=new Float32Array(N*3),P1=new Float32Array(N*3),P2=new Float32Array(N*3),AR=new Float32Array(N);
+const N=LITE?3500:lowPower?10000:k?32000:18000,P0=new Float32Array(N*3),P1=new Float32Array(N*3),P2=new Float32Array(N*3),AR=new Float32Array(N);
 for(let i=0;i<N;i++){const y=1-2*(i+.5)/N,r=Math.sqrt(1-y*y),t=i*2.399963,s=2+Math.random()*.04;P0.set([Math.cos(t)*r*s,y*s,Math.sin(t)*r*s],i*3);
  const rr=Math.pow(Math.random(),.6)*6.5,an=rr*1.1+(i%3)*2.094+(Math.random()-.5)*.5;P1.set([Math.cos(an)*rr,(Math.random()-.5)*.4,Math.sin(an)*rr],i*3);
  const u=Math.random()*6.2832,v=Math.random()*6.2832,tr=.8+Math.random()*.25;P2.set([(3+tr*Math.cos(v))*Math.cos(u),tr*Math.sin(v),(3+tr*Math.cos(v))*Math.sin(u)],i*3);AR[i]=Math.random()}
