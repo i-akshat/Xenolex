@@ -153,7 +153,7 @@ gsap.fromTo('.gateway-copy',{y:54,opacity:0},{y:0,opacity:1,duration:1.2,ease:'e
 
 gsap.to(sc,{rot:Math.PI*6,ease:'none',scrollTrigger:{trigger:document.body,start:'top top',end:'bottom bottom',scrub:1.2}});
 gsap.fromTo(G.position,{x:2.2*k,y:1.5*(1-k)},{x:-2.5*k,y:0,ease:'none',immediateRender:false,scrollTrigger:{trigger:'#translate',start:'top bottom',end:'top top',scrub:1}});
-const st=gsap.timeline({scrollTrigger:{trigger:'.story',start:'top top',end:'+=320%',pin:true,scrub:1},onUpdate:()=>{const t=st.time(),i=t<1.4?0:t<2.4?1:2;$$('.dots i').forEach((d,n)=>d.classList.toggle('on',n==i))}}),to=(t,v,at)=>st.to(t,{...v,ease:'power2.inOut'},at);
+const st=gsap.timeline({scrollTrigger:{trigger:'.story',start:'top top',end:'+=320%',pin:true,scrub:1},onUpdate:()=>{const t=st.time(),i=t<1.4?0:t<2.4?1:2;$$('.dots i').forEach((d,n)=>d.classList.toggle('on',n==i));$$('#x-dock [data-m]').forEach((b,n)=>{const active=n===i;b.classList.toggle('on',active);b.setAttribute('aria-pressed',String(active))})}}),to=(t,v,at)=>st.to(t,{...v,ease:'power2.inOut'},at);
 st.fromTo(G.position,{x:-2.5*k},{x:0,duration:.6,ease:'none',immediateRender:false},.02)
  .to('.c1',{opacity:0,y:-60,duration:.3},.85).from('.c2',{opacity:0,y:60,duration:.4},1.05).to('.c2',{opacity:0,y:-60,duration:.3},1.85).from('.c3',{opacity:0,y:60,duration:.4},2.05);
 to(U.uM,{value:1,duration:.7},.8);to(rig,{dz:7,duration:.7},.8);to(sc,{rx:1,duration:.7},.8);to(U.uA.value,{...cc(PAL[1][0]),duration:.7},.8);to(U.uB.value,{...cc(PAL[1][1]),duration:.7},.8);to(U.uC.value,{...cc(PAL[1][2]),duration:.7},.8);
@@ -289,12 +289,12 @@ $$('.panel,.hcard,.stats .rv').forEach(el=>{
  el.addEventListener('pointermove',ev=>{const r=el.getBoundingClientRect();el.style.setProperty('--mx',(ev.clientX-r.left)+'px');el.style.setProperty('--my',(ev.clientY-r.top)+'px')});
 });
 if(gl.setMode){
- const dock=document.createElement('div');dock.id='x-dock';dock.setAttribute('aria-label','3D Scene Controls');
- dock.innerHTML='<button type="button" data-m="0" class="on">Globe</button><button type="button" data-m="1">Galaxy</button><button type="button" data-m="2">Torus</button><button type="button" data-p="1">⚡ Pulse</button>';
+ const dock=document.createElement('div');dock.id='x-dock';dock.setAttribute('role','group');dock.setAttribute('aria-label','3D scene controls');
+ dock.innerHTML='<button type="button" data-m="0" class="on" aria-pressed="true">Globe</button><button type="button" data-m="1" aria-pressed="false">Galaxy</button><button type="button" data-m="2" aria-pressed="false">Torus</button><button type="button" data-p="1" aria-label="Pulse the 3D scene">⚡ Pulse</button>';
  document.body.append(dock);
  dock.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.p){gl.pulse&&gl.pulse();return}
-  const idx=+b.dataset.m;dock.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',x===b));gl.setMode(idx);
+  const idx=+b.dataset.m;dock.querySelectorAll('[data-m]').forEach(x=>{const active=x===b;x.classList.toggle('on',active);x.setAttribute('aria-pressed',String(active))});gl.setMode(idx);
  });
 }

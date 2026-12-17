@@ -71,6 +71,14 @@ test('story headings keep their full text width and scroll skew reuses one tween
   assert.doesNotMatch(app, /gsap\.to\('\.hcard,\.marq'/);
 });
 
+test('3D scene dock announces its selected mode and follows the scroll story', () => {
+  const app = read('app.js');
+  assert.ok(app.includes("dock.setAttribute('role','group')"));
+  assert.ok(app.includes('data-m="0" class="on" aria-pressed="true"'));
+  assert.ok(app.includes("b.setAttribute('aria-pressed',String(active))"));
+  assert.ok(app.includes("$$('#x-dock [data-m]')"));
+});
+
 test('the deployment build is Node-based and emits the complete static app', () => {
   const packageJson = JSON.parse(read('package.json'));
   const vercel = JSON.parse(read('vercel.json'));
