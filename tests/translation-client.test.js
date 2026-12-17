@@ -10,13 +10,44 @@ function client(fetchImpl,extra={}){return createTranslationClient({fetchImpl,sp
 test('recovers each failed Google chunk through MyMemory and assembles the complete passage',async()=>{
  let googleCalls=0,memoryCalls=0;
  const translate=client(async url=>{
-  if(url.includes('translate.googleapis.com')){googleCalls++;return googleCalls===1?response([[['First half']],null,'es']):response({message:'rate limited'},429)}
+  if(url.includes('translate.googleapis.com')){googleCalls++;return googleCalls===1?response([[['First half complete translation with every word']],null,'es']):response({message:'rate limited'},429)}
   if(url.includes('mymemory.translated.net')){memoryCalls++;return response({responseStatus:200,responseData:{translatedText:' second half',detectedLanguage:'es'}})}
   throw Error('unexpected provider');
  });
  const result=await translate.translate('hola '.repeat(100),{source:'es',sourceName:'Spanish'});
  assert.match(result.translation,/First half/);assert.match(result.translation,/second half/);
- assert.equal(googleCalls,2);assert.equal(memoryCalls,1);
+ assert.equal(googleCalls,3);assert.equal(memoryCalls,1);
+});
+
+test('retries a temporary Google failure before falling back to another provider',async()=>{
+ let calls=0;
+ const translate=client(async url=>{
+  if(url.includes('translate.googleapis.com')){calls++;return calls===1?response({message:'temporarily unavailable'},503):response([[['Hello there']],null,'es'])}
+  throw Error('Google retry should have completed');
+ });
+ const result=await translate.translate('hola',{source:'es'});
+ assert.equal(result.translation,'Hello there');assert.equal(calls,2);
+});
+
+test('replaces an obviously truncated long Google chunk with a complete fallback',async()=>{
+ const translate=client(async url=>{
+  if(url.includes('translate.googleapis.com'))return response([[['Hi']],null,'es']);
+  if(url.includes('mymemory.translated.net'))return response({responseStatus:200,responseData:{translatedText:'Hello friend, this is the complete translated phrase.'}});
+  throw Error('unexpected provider');
+ });
+ const result=await translate.translate('hola '.repeat(46),{source:'es'});
+ assert.equal(result.translation,'Hello friend, this is the complete translated phrase.');
+ assert.match(result.explanation,/MyMemory/);
+});
+
+test('decodes escaped punctuation returned by the fallback provider',async()=>{
+ const translate=client(async url=>{
+  if(url.includes('translate.googleapis.com'))return response({message:'blocked'},503);
+  if(url.includes('mymemory.translated.net'))return response({responseStatus:200,responseData:{translatedText:'Hello &amp; welcome &#8212; friend'}});
+  throw Error('unexpected provider');
+ });
+ const result=await translate.translate('hola',{source:'es'});
+ assert.equal(result.translation,'Hello & welcome — friend');
 });
 
 test('checks an unchanged Google echo against MyMemory before treating it as an English word',async()=>{

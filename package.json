@@ -1,6 +1,6 @@
 {
   "name": "@i-akshat/xenolex",
-  "version": "0.2.6",
+  "version": "0.2.7",
   "description": "A local-first, installable language translation experience.",
   "license": "MIT",
   "engines": {

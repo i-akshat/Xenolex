@@ -72,12 +72,19 @@ test('story headings keep their full text width and scroll skew reuses one tween
   assert.doesNotMatch(app, /gsap\.to\('\.hcard,\.marq'/);
 });
 
-test('3D scene dock announces its selected mode and follows the scroll story', () => {
-  const app = read('app.js');
-  assert.ok(app.includes("dock.setAttribute('role','group')"));
-  assert.ok(app.includes('data-m="0" class="on" aria-pressed="true"'));
-  assert.ok(app.includes("b.setAttribute('aria-pressed',String(active))"));
-  assert.ok(app.includes("$$('#x-dock [data-m]')"));
+test('the 3D scene remains scroll-driven without a fixed dock or About links', () => {
+  const app = read('app.js'), html = read('index.html'), css = read('style.css');
+  assert.match(app, /trigger:'\.story'[\s\S]*?scrub:1/);
+  assert.match(app, /const ORIGINAL_PALETTE=\['#00e5ff','#ff4fa3','#7c5cff'\]/);
+  assert.doesNotMatch(app + html + css, /x-dock|about-links|about-live/);
+  assert.doesNotMatch(html, /xenolex\.netlify\.app/i);
+});
+
+test('translation output appears complete before its entrance animation', () => {
+  const app = read('app.js'), css = read('style.css');
+  assert.match(app, /translation\.textContent=d\.translation/);
+  assert.doesNotMatch(app, /scramble\(/);
+  assert.match(css, /\.big\{[^}]*overflow-wrap:break-word;word-break:normal/);
 });
 
 test('the deployment build is Node-based and emits the complete static app', () => {

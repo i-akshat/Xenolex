@@ -24,7 +24,7 @@ $$('a[href^="#"]').forEach(a=>a.onclick=e=>{e.preventDefault();lenis.scrollTo(a.
 addEventListener('load',()=>ScrollTrigger.refresh());
 /* ---------- Three.js: shader galaxy-globe ---------- */
 const cc=c=>{const k=new THREE.Color(c);return{r:k.r,g:k.g,b:k.b}};
-const PAL=[['#00e5ff','#ff4fa3','#7c5cff'],['#ffc23d','#8a5cff','#ff4fa3'],['#27ffa0','#3b6bff','#00e5ff']];
+const ORIGINAL_PALETTE=['#00e5ff','#ff4fa3','#7c5cff'],PAL=[ORIGINAL_PALETTE,ORIGINAL_PALETTE,ORIGINAL_PALETTE];
 try{(function(){
 const lowPower=innerWidth<800||(navigator.deviceMemory&&navigator.deviceMemory<=4)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4),R=new THREE.WebGLRenderer({canvas:$('#gl'),antialias:true,alpha:true}),PR=Math.min(devicePixelRatio,lowPower?1:1.35);R.setPixelRatio(PR);const BC=$('#bloom'),bx=BC.getContext('2d');let bf=0;
 const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(55,1,.1,250),G=new THREE.Group(),portal=new THREE.Group();S.add(G);S.add(portal);
@@ -154,16 +154,6 @@ function rs(){BC.width=innerWidth>>2;BC.height=innerHeight>>2;R.setSize(innerWid
 gl.focus=name=>{const n=String(name||'').toLowerCase(),M={hindi:0,japan:1,chin:2,mandarin:2,portu:3,english:4,arab:6,swahili:7,russ:8,spanish:9,korea:12,turk:13,afrikaans:14,yoruba:15,igbo:15,french:16,german:17,filipino:19,tagalog:19,bengali:23,bangla:23,tamil:0,thai:11,hebrew:13,greek:13};let i=-1;for(const q in M)if(n.includes(q)){i=M[q];break}if(i<0){i=0;for(const c of n)i=(i*31+c.charCodeAt(0))%24}
  const v=H[i],base=clk.getElapsedTime()*.06+sc.rot+sm.x*.5;let d=Math.atan2(v.x,v.z)-base-sc.fy;d=Math.atan2(Math.sin(d),Math.cos(d));gsap.to(sc,{fy:sc.fy+d,duration:1.8,ease:'expo.out'})};
 gl.pulse=()=>gsap.fromTo(U.uPulse,{value:1},{value:0,duration:2.2,ease:'power2.out'});
-gl.setMode=idx=>{
- const pal=PAL[idx]||PAL[0];
- gsap.to(U.uM,{value:idx,duration:1.4,ease:'expo.inOut'});
- gsap.to(rig,{dz:idx===1?5.5:idx===2?2.2:0,duration:1.4,ease:'expo.out'});
- gsap.to(sc,{rx:idx===1?.85:idx===2?.45:0,duration:1.4,ease:'expo.out'});
- gsap.to(U.uA.value,{...cc(pal[0]),duration:1.2});
- gsap.to(U.uB.value,{...cc(pal[1]),duration:1.2});
- gsap.to(U.uC.value,{...cc(pal[2]),duration:1.2});
- gl.pulse();
-};
 /* scroll choreography */
 const gateSequence=gsap.timeline({scrollTrigger:{trigger:'#gateway',start:'top bottom',end:'bottom top',scrub:1}});
 gateSequence.to(portalFx,{level:1,travel:.2,duration:.22,ease:'none'}).to(portalFx,{travel:1.6,duration:.56,ease:'none'}).to(portalFx,{level:0,duration:.22,ease:'none'});
@@ -171,7 +161,7 @@ gsap.fromTo('.gateway-copy',{y:54,opacity:0},{y:0,opacity:1,duration:1.2,ease:'e
 
 gsap.to(sc,{rot:Math.PI*6,ease:'none',scrollTrigger:{trigger:document.body,start:'top top',end:'bottom bottom',scrub:1.2}});
 gsap.fromTo(G.position,{x:2.2*k,y:1.5*(1-k)},{x:-2.5*k,y:0,ease:'none',immediateRender:false,scrollTrigger:{trigger:'#translate',start:'top bottom',end:'top top',scrub:1}});
-const st=gsap.timeline({scrollTrigger:{trigger:'.story',start:'top top',end:'+=320%',pin:true,scrub:1},onUpdate:()=>{const t=st.time(),i=t<1.4?0:t<2.4?1:2;$$('.dots i').forEach((d,n)=>d.classList.toggle('on',n==i));$$('#x-dock [data-m]').forEach((b,n)=>{const active=n===i;b.classList.toggle('on',active);b.setAttribute('aria-pressed',String(active))})}}),to=(t,v,at)=>st.to(t,{...v,ease:'power2.inOut'},at);
+const st=gsap.timeline({scrollTrigger:{trigger:'.story',start:'top top',end:'+=320%',pin:true,scrub:1},onUpdate:()=>{const t=st.time(),i=t<1.4?0:t<2.4?1:2;$$('.dots i').forEach((d,n)=>d.classList.toggle('on',n==i))}}),to=(t,v,at)=>st.to(t,{...v,ease:'power2.inOut'},at);
 st.fromTo(G.position,{x:-2.5*k},{x:0,duration:.6,ease:'none',immediateRender:false},.02)
  .to('.c1',{opacity:0,y:-60,duration:.3},.85).from('.c2',{opacity:0,y:60,duration:.4},1.05).to('.c2',{opacity:0,y:-60,duration:.3},1.85).from('.c3',{opacity:0,y:60,duration:.4},2.05);
 to(U.uM,{value:1,duration:.7},.8);to(rig,{dz:7,duration:.7},.8);to(sc,{rx:1,duration:.7},.8);to(U.uA.value,{...cc(PAL[1][0]),duration:.7},.8);to(U.uB.value,{...cc(PAL[1][1]),duration:.7},.8);to(U.uC.value,{...cc(PAL[1][2]),duration:.7},.8);
@@ -194,7 +184,7 @@ gl.word=txt=>{const words=String(txt).trim().split(/\s+/),picked=[];for(const wo
  gsap.timeline().to('.panel',{opacity:.48,duration:.35},0).to(WU.uAl,{value:1,duration:.3},0).to(WU.uForm,{value:1,duration:1.5,ease:'expo.inOut'},.1).to(WU.uForm,{value:0,duration:1.1,ease:'expo.in'},2.4).to('.panel',{opacity:1,duration:.6},2.5).to(WU.uAl,{value:0,duration:.4},3.1)};
 const HN=[["India","नमस्ते"],["Japan","こんにちは"],["China","你好"],["Brazil","Olá, tudo bem?"],["Navajo Nation","Yá'át'ééh"],["Wales","Bore da"],["Egypt","ازيك يا صاحبي"],["Kenya","Habari yako"],["Russia","Как дела?"],["Mexico","¿Qué onda, güey?"],["Australia","G'day mate"],["Singapore","Can or not, lah?"],["Korea","안녕하세요"],["Türkiye","Merhaba, nasılsın?"],["South Africa","Sawubona"],["Nigeria","Bawo ni"],["France","Ça roule ?"],["Germany","Ich verstehe nur Bahnhof"],["UAE","كيف الحال"],["Philippines","Kumusta ka na"],["Peru","Allillanchu"],["Norway","Hvordan har du det"],["Argentina","¿Che, todo bien?"],["Bangladesh","কেমন আছেন"]];
 const tip=$('#tip'),vv=new THREE.Vector3(),cd=new THREE.Vector3();gl.hov=-1;
-gl.hover=()=>{G.updateMatrixWorld();let best=-1,bd=34,bx2=0,by2=0;if(U.uFade.value>.6)for(let i=0;i<24;i++){vv.copy(H[i]).applyMatrix4(G.matrixWorld);cd.copy(C.position).sub(vv);if(vv.clone().sub(G.position).dot(cd)<=0)continue;vv.project(C);const x=(vv.x+1)/2*innerWidth,y=(1-vv.y)/2*innerHeight,d=Math.hypot(x-mp.x,y-mp.y);if(d<bd){bd=d;best=i;bx2=x;by2=y}}
+gl.hover=()=>{G.updateMatrixWorld();let best=-1,bd=34,bx2=0,by2=0;const hit=document.elementFromPoint(mp.x,mp.y),overContent=hit&&hit.closest('nav,#translate,.about-wrap,.chap,.hgal,.stats');if(!overContent&&U.uFade.value>.6)for(let i=0;i<24;i++){vv.copy(H[i]).applyMatrix4(G.matrixWorld);cd.copy(C.position).sub(vv);if(vv.clone().sub(G.position).dot(cd)<=0)continue;vv.project(C);const x=(vv.x+1)/2*innerWidth,y=(1-vv.y)/2*innerHeight,d=Math.hypot(x-mp.x,y-mp.y);if(d<bd){bd=d;best=i;bx2=x;by2=y}}
  if(best!=gl.hov){gl.hov=best;document.body.classList.toggle('hot',best>=0);tip.classList.toggle('on',best>=0);if(best>=0){gl.hovT=HN[best][1];tip.innerHTML='<small>'+HN[best][0]+'</small><b>'+HN[best][1]+'</b>'}}
  if(best>=0)tip.style.transform='translate('+(bx2+18)+'px,'+(by2-20)+'px)'};
 (function loop(){if(document.hidden)return requestAnimationFrame(loop);const t=clk.getElapsedTime();fr++;if(performance.now()-t0>2500){if(fr<80&&PRc>1){PRc=1;R.setPixelRatio(1);U.uPR.value=1}fr=0;t0=performance.now()}vel+=(Math.min(Math.abs(lenis.velocity||0)/40,1)-vel)*.08;U.uT.value=reducedMotion?0:t;U.uV.value=reducedMotion?0:vel;U.uFade.value=Math.max(0,1-U.uM.value);
@@ -237,7 +227,7 @@ $('#go').onclick=async()=>{const t=input.value.trim();if(!t)return;const b=$('#g
  step.textContent=stages[stage];
  gsap.fromTo(state,{y:10,opacity:0},{y:0,opacity:1,duration:.45,ease:'power3.out'});gsap.to('.out',{opacity:.42,scale:.985,duration:.3});
  try{const d=await run(t);$('#lang').textContent=d.language;$('#pr').textContent=d.pronunciation?'🔊 '+d.pronunciation:'';$('#ex').textContent=d.explanation;
-  scramble($('#tr'),d.translation);step.textContent='Complete translation assembled';meter.style.width='100%';
+  const translation=$('#tr');translation.textContent=d.translation;gsap.fromTo(translation,{y:8,opacity:.5},{y:0,opacity:1,duration:.45,ease:'power2.out'});step.textContent='Complete translation assembled';meter.style.width='100%';
   gl.pulse&&gl.pulse();gl.word&&gl.word(d.translation);gl.focus&&gl.focus(d.language);beep();save(t);gsap.fromTo('#pr,#ex,#lang',{y:20,opacity:0},{y:0,opacity:1,stagger:.15,duration:.8,delay:.3});
  }catch(e){$('#tr').textContent='Could not translate — '+e.message;$('#ex').textContent='';$('#pr').textContent='';$('#lang').textContent='error';step.textContent='Translation could not be completed';meter.style.width='100%'}
  gsap.to('.out',{opacity:1,scale:1,duration:.5,ease:'back.out(2)'});b.textContent='Translate → English';b.disabled=false;panel.removeAttribute('aria-busy');setTimeout(()=>{state.hidden=true;meter.style.width='0%'},1100)};
@@ -284,13 +274,11 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.
 })();
 
 /* ---------- v5: design layer ---------- */
-const scrambleTweens=new WeakMap();function scramble(el,s){scrambleTweens.get(el)?.kill();const chars=typeof Intl.Segmenter==='function'?Array.from(new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(s),part=>part.segment):Array.from(s),ch='ABCDEFGHJKLMNOPQRSTUVWXYZ0123456789#%&*+=<>अあ字ع한ЖΩ',o={p:0};const tween=gsap.to(o,{p:1,duration:Math.min(2.2,.5+chars.length*.025),ease:'power2.out',onUpdate(){const n=Math.floor(o.p*chars.length);el.textContent=chars.slice(0,n).join('')+chars.slice(n).map(c=>c==' '?' ':ch[Math.random()*ch.length|0]).join('')},onComplete(){el.textContent=s;if(scrambleTweens.get(el)===tween)scrambleTweens.delete(el)}});scrambleTweens.set(el,tween)}
 addEventListener('click',e=>{if(gl.hov>=0&&!e.target.closest('a,button,textarea,select,input,.panel,.hcard')){const t=gl.hovT;lenis.scrollTo('#translate',{duration:1.6});setTimeout(()=>load(t),1500)}});
 const HD=["नमस्ते → hello","こんにちは → hello","¿Qué tal? → how are you?","Ça va ? → how's it going?","Kumusta → how are you?","Sawubona → I see you","Привет → hi"];let hdi=0;
 if(!reducedMotion)setInterval(()=>gsap.to('#hud b',{opacity:0,y:-8,duration:.25,onComplete(){$('#hud b').textContent=HD[++hdi%HD.length];gsap.fromTo('#hud b',{opacity:0,y:8},{opacity:1,y:0,duration:.35})}}),2600);
 gsap.fromTo('.mega',{yPercent:45,opacity:.2},{yPercent:0,opacity:1,ease:'none',scrollTrigger:{trigger:'footer',start:'top bottom',end:'bottom bottom',scrub:true}});
 gsap.from('.about-wrap',{y:48,opacity:0,duration:1.1,ease:'expo.out',scrollTrigger:{trigger:'.about-wrap',start:'top 82%'}});
-gsap.from('.about-links a',{x:28,opacity:0,stagger:.12,duration:.8,ease:'power3.out',scrollTrigger:{trigger:'.about-links',start:'top 86%'}});
 gsap.fromTo('.marq',{clipPath:'inset(0 50% 0 50%)'},{clipPath:'inset(0 0% 0 0%)',ease:'none',scrollTrigger:{trigger:'.marq',start:'top 98%',end:'top 55%',scrub:true}});
 gsap.from('.hh',{x:-80,duration:1,ease:'expo.out',scrollTrigger:{trigger:'.hgal',start:'top 60%'}});
 
@@ -301,17 +289,7 @@ let nh=false;function navHide(e){const h=e.direction==1&&e.scroll>260;if(h!==nh)
  if(window.sndO)sndO.forEach((o,i)=>o.detune.value=Math.min(Math.abs(e.velocity),40)*(i%2?9:-6));
  const c=Math.min(Math.abs(e.velocity)/30,1);if(Math.abs(c-(navHide.c||0))>.04){navHide.c=c;document.documentElement.style.setProperty('--ca',c.toFixed(2))}}
 
-/* Interactive 3D Stage Dock & Spotlight Tracking */
+/* Interactive spotlight tracking */
 $$('.panel,.hcard,.stats .rv').forEach(el=>{
  el.addEventListener('pointermove',ev=>{const r=el.getBoundingClientRect();el.style.setProperty('--mx',(ev.clientX-r.left)+'px');el.style.setProperty('--my',(ev.clientY-r.top)+'px')});
 });
-if(gl.setMode){
- const dock=document.createElement('div');dock.id='x-dock';dock.setAttribute('role','group');dock.setAttribute('aria-label','3D scene controls');
- dock.innerHTML='<button type="button" data-m="0" class="on" aria-pressed="true">Globe</button><button type="button" data-m="1" aria-pressed="false">Galaxy</button><button type="button" data-m="2" aria-pressed="false">Torus</button><button type="button" data-p="1" aria-label="Pulse the 3D scene">⚡ Pulse</button>';
- document.body.append(dock);
- dock.addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.p){gl.pulse&&gl.pulse();return}
-  const idx=+b.dataset.m;dock.querySelectorAll('[data-m]').forEach(x=>{const active=x===b;x.classList.toggle('on',active);x.setAttribute('aria-pressed',String(active))});gl.setMode(idx);
- });
-}
