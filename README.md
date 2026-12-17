@@ -4,6 +4,8 @@ Xenolex is a language translation experience built as a self-contained web app b
 
 **Live app:** <https://xenolex.netlify.app/>
 
+**GitHub Pages:** <https://i-akshat.github.io/Xenolex/>
+
 ## Run locally
 
 Requires Node.js 18 or newer. From the project folder:

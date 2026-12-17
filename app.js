@@ -288,6 +288,8 @@ addEventListener('click',e=>{if(gl.hov>=0&&!e.target.closest('a,button,textarea,
 const HD=["नमस्ते → hello","こんにちは → hello","¿Qué tal? → how are you?","Ça va ? → how's it going?","Kumusta → how are you?","Sawubona → I see you","Привет → hi"];let hdi=0;
 if(!reducedMotion)setInterval(()=>gsap.to('#hud b',{opacity:0,y:-8,duration:.25,onComplete(){$('#hud b').textContent=HD[++hdi%HD.length];gsap.fromTo('#hud b',{opacity:0,y:8},{opacity:1,y:0,duration:.35})}}),2600);
 gsap.fromTo('.mega',{yPercent:45,opacity:.2},{yPercent:0,opacity:1,ease:'none',scrollTrigger:{trigger:'footer',start:'top bottom',end:'bottom bottom',scrub:true}});
+gsap.from('.about-wrap',{y:48,opacity:0,duration:1.1,ease:'expo.out',scrollTrigger:{trigger:'.about-wrap',start:'top 82%'}});
+gsap.from('.about-links a',{x:28,opacity:0,stagger:.12,duration:.8,ease:'power3.out',scrollTrigger:{trigger:'.about-links',start:'top 86%'}});
 gsap.fromTo('.marq',{clipPath:'inset(0 50% 0 50%)'},{clipPath:'inset(0 0% 0 0%)',ease:'none',scrollTrigger:{trigger:'.marq',start:'top 98%',end:'top 55%',scrub:true}});
 gsap.from('.hh',{x:-80,duration:1,ease:'expo.out',scrollTrigger:{trigger:'.hgal',start:'top 60%'}});
 
