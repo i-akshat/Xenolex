@@ -10,7 +10,7 @@ function client(fetchImpl,extra={}){return createTranslationClient({fetchImpl,sp
 test('recovers each failed Google chunk through MyMemory and assembles the complete passage',async()=>{
  let googleCalls=0,memoryCalls=0;
  const translate=client(async url=>{
-  if(url.includes('translate.googleapis.com')){googleCalls++;return googleCalls===1?response([[['First half complete translation with every word']],null,'es']):response({message:'rate limited'},429)}
+  if(url.includes('translate.googleapis.com')){googleCalls++;return googleCalls===1?response([[['First half complete translation with every word '.repeat(14)]],null,'es']):response({message:'rate limited'},429)}
   if(url.includes('mymemory.translated.net')){memoryCalls++;return response({responseStatus:200,responseData:{translatedText:' second half',detectedLanguage:'es'}})}
   throw Error('unexpected provider');
  });
@@ -50,14 +50,25 @@ test('decodes escaped punctuation returned by the fallback provider',async()=>{
  assert.equal(result.translation,'Hello & welcome — friend');
 });
 
-test('checks an unchanged Google echo against MyMemory before treating it as an English word',async()=>{
+test('checks an unchanged Google echo against MyMemory before accepting it',async()=>{
  const translate=client(async url=>{
-  if(url.includes('translate.googleapis.com'))return response([[['bonjour']],null,'en']);
+  if(url.includes('translate.googleapis.com'))return response([[['bonjour tout le monde']],null,'en']);
   if(url.includes('mymemory.translated.net'))return response({responseStatus:200,responseData:{translatedText:'Hello',detectedLanguage:'fr'}});
   throw Error('unexpected provider');
  });
- const result=await translate.translate('bonjour');
+ const result=await translate.translate('bonjour tout le monde',{source:'fr'});
  assert.equal(result.translation,'Hello');assert.match(result.explanation,/Google, MyMemory/);
+});
+
+test('does not report an untranslated multiword chunk as a successful translation',async()=>{
+ const translate=client(async url=>{
+  if(url.includes('translate.googleapis.com'))return response([[['bonjour tout le monde']],null,'fr']);
+  if(url.includes('mymemory.translated.net'))return response({responseStatus:200,responseData:{translatedText:'bonjour tout le monde',detectedLanguage:'fr'}});
+  if(url.endsWith('/listPairs'))return response({responseData:[{sourceLanguage:'spa',targetLanguage:'eng'}]});
+  if(url.includes('/translate?'))return response({responseStatus:200,responseData:{translatedText:'bonjour tout le monde'}});
+  throw Error('unexpected provider');
+ });
+ await assert.rejects(translate.translate('bonjour tout le monde',{source:'es'}),/busy or unavailable|supports this language/);
 });
 
 test('does not mistake MyMemory quota warnings for translated words and falls back to Apertium',async()=>{

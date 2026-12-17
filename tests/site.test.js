@@ -76,6 +76,9 @@ test('the 3D scene remains scroll-driven without a fixed dock or About links', (
   const app = read('app.js'), html = read('index.html'), css = read('style.css');
   assert.match(app, /trigger:'\.story'[\s\S]*?scrub:1/);
   assert.match(app, /const ORIGINAL_PALETTE=\['#00e5ff','#ff4fa3','#7c5cff'\]/);
+  assert.match(app, /TorusKnotGeometry/);
+  assert.match(app, /trigger:'#finale'/);
+  assert.match(html, /class="finale" id="finale"/);
   assert.doesNotMatch(app + html + css, /x-dock|about-links|about-live/);
   assert.doesNotMatch(html, /xenolex\.netlify\.app/i);
 });
