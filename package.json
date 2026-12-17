@@ -1,9 +1,11 @@
 {
   "name": "@i-akshat/xenolex",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "description": "A local-first, installable language translation experience.",
   "license": "MIT",
-  "engines": { "node": ">=18" },
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
     "start": "node server.js",
     "test": "node --test tests/server.test.js tests/site.test.js",
@@ -11,10 +13,34 @@
     "build": "node scripts/build.js",
     "package:release": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build.ps1"
   },
-  "bin": { "xenolex": "bin/xenolex.js" },
-  "files": ["index.html", "style.css", "app.js", "server.js", "manifest.json", "icon.svg", "icons/", "sw.js", "lib/", "bin/", "README.md", "LICENSE", "THIRD-PARTY-NOTICES.md", ".env.example"],
-  "publishConfig": { "registry": "https://npm.pkg.github.com" },
-  "repository": { "type": "git", "url": "https://github.com/i-akshat/Xenolex.git" },
-  "bugs": { "url": "https://github.com/i-akshat/Xenolex/issues" },
+  "bin": {
+    "xenolex": "bin/xenolex.js"
+  },
+  "files": [
+    "index.html",
+    "style.css",
+    "app.js",
+    "server.js",
+    "manifest.json",
+    "icon.svg",
+    "icons/",
+    "sw.js",
+    "lib/",
+    "bin/",
+    "README.md",
+    "LICENSE",
+    "THIRD-PARTY-NOTICES.md",
+    ".env.example"
+  ],
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/i-akshat/Xenolex.git"
+  },
+  "bugs": {
+    "url": "https://github.com/i-akshat/Xenolex/issues"
+  },
   "homepage": "https://github.com/i-akshat/Xenolex#readme"
 }
