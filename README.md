@@ -2,7 +2,7 @@
 
 Xenolex is a language translation experience built as a self-contained web app by Akshat Verma. Three.js, GSAP, ScrollTrigger, and Lenis are bundled locally, so the scene and motion do not depend on a CDN.
 
-**Live app:** <https://i-akshat.github.io/Xenolex/>
+**Live app:** <https://xenolex.netlify.app/>
 
 ## Run locally
 
@@ -12,7 +12,7 @@ Requires Node.js 18 or newer. From the project folder:
 npm start
 ```
 
-Then open <http://127.0.0.1:3000>. Translation providers need an internet connection. Without a key, Xenolex tries Google Translate, MyMemory, then Apertium where the language pair is supported. Failed chunks can switch providers independently, and complete results are cached for the current session. These are third-party services: text you submit may be sent to them. The app does not run a translation model locally.
+Then open <http://127.0.0.1:3000>. Translation providers need an internet connection. Without a key, Xenolex tries its Google Translate and MyMemory fallbacks. These are third-party services: text you submit may be sent to them. The app does not run a translation model locally.
 
 ## Install the app
 
@@ -38,7 +38,7 @@ xenolex
 
 Open <http://127.0.0.1:3000>. Set `PORT` to use another local port. You can also download the ZIP from the GitHub Releases page without npm setup.
 
-For richer explanations, set `ANTHROPIC_API_KEY` in your shell before starting the server. The server keeps that key out of browser requests. Do not put a real key in source control. Translation requests go through the local server when it is configured; static hosting uses the Google, MyMemory, and Apertium fallbacks.
+For richer explanations, set `ANTHROPIC_API_KEY` in your shell before starting the server. The server keeps that key out of browser requests. Do not put a real key in source control. Translation requests go through the local server when it is configured; static hosting uses the built-in Google Translate and MyMemory fallbacks.
 
 PowerShell:
 

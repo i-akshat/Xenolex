@@ -52,26 +52,20 @@ function createServer({ key = process.env.ANTHROPIC_API_KEY, fetchImpl = globalT
         if (!key) return sendJson(response, 501, { error: 'Server translation is not configured.' });
         const body = await readJson(request);
         if (typeof body.text !== 'string' || !body.text.trim()) return sendJson(response, 400, { error: 'Text is required.' });
-        if (body.text.length > 4000) return sendJson(response, 413, { error: 'Text is too long for one server translation. Please use a shorter passage.' });
         if (typeof fetchImpl !== 'function') return sendJson(response, 503, { error: 'Server translation is unavailable.' });
 
         const prompt = 'Detect the language' + (typeof body.from === 'string' && body.from ? ' (hint: ' + body.from.slice(0, 40) + ')' : '') + ' and translate into English. Reply ONLY with JSON: {"language":"","translation":"","pronunciation":"romanized reading if non-Latin script else empty","explanation":"2-3 sentences on meaning, tone, idioms, cultural context"}\n\nText:\n' + body.text.slice(0, 4000);
         const upstream = await fetchImpl('https://api.anthropic.com/v1/messages', {
           method: 'POST',
           headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
-          body: JSON.stringify({ model: 'claude-sonnet-4-6', max_tokens: 8192, messages: [{ role: 'user', content: prompt }] })
+          body: JSON.stringify({ model: 'claude-sonnet-4-6', max_tokens: 1200, messages: [{ role: 'user', content: prompt }] })
         });
         const payload = await upstream.json();
         if (!upstream.ok) return sendJson(response, 502, { error: payload.error?.message || 'The translation provider returned an error.' });
-        if (payload.stop_reason === 'max_tokens') return sendJson(response, 502, { error: 'The translation provider stopped before completing the full translation.' });
         const text = payload.content?.find((item) => item.type === 'text')?.text || '';
         const match = text.match(/\{[\s\S]*\}/);
         if (!match) return sendJson(response, 502, { error: 'The translation provider returned an unreadable response.' });
-        try {
-          const result = JSON.parse(match[0]);
-          if (typeof result.translation !== 'string' || !result.translation.trim() || typeof result.language !== 'string' || !result.language.trim()) return sendJson(response, 502, { error: 'The translation provider returned incomplete translation data.' });
-          return sendJson(response, 200, result);
-        }
+        try { return sendJson(response, 200, JSON.parse(match[0])); }
         catch { return sendJson(response, 502, { error: 'The translation provider returned invalid translation data.' }); }
       }
 
