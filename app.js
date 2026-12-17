@@ -119,6 +119,9 @@ for(let i=0;i<portalRings.length-1;i++){const color=portalColorA.clone().lerp(po
 const portalGeo=new THREE.BufferGeometry();portalGeo.setAttribute('position',new THREE.Float32BufferAttribute(portalPositions,3));portalGeo.setAttribute('aColor',new THREE.Float32BufferAttribute(portalColors,3));portalGeo.setAttribute('aPhase',new THREE.Float32BufferAttribute(portalPhases,1));
 const portalLines=new THREE.LineSegments(portalGeo,new THREE.ShaderMaterial({transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,uniforms:{uT:{value:0},uGate:{value:0}},vertexShader:`attribute vec3 aColor;attribute float aPhase;uniform float uT;varying vec3 vColor;varying float vPulse;void main(){vColor=aColor;float p=fract(aPhase-uT*.12);vPulse=pow(max(0.,1.-abs(p-.5)*2.),8.);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`uniform float uGate;varying vec3 vColor;varying float vPulse;void main(){gl_FragColor=vec4(vColor*(.7+vPulse*2.),uGate*(.12+vPulse*.78));}`}));
 portalLines.frustumCulled=false;portal.add(portalLines);
+/* Inner shader aperture: a flowing glass-light layer within the existing rectangular passage. */
+const aperture=new THREE.Mesh(new THREE.PlaneGeometry(portalBaseW*1.74,portalBaseH*1.68),new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{uT:{value:0},uGate:{value:0},uA:{value:new THREE.Color('#00d9ff')},uB:{value:new THREE.Color('#ff4fa3')}},vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`uniform float uT,uGate;uniform vec3 uA,uB;varying vec2 vUv;void main(){vec2 p=(vUv-.5)*2.;float edge=max(abs(p.x),abs(p.y));float aperture=1.-smoothstep(.72,.99,edge);float wave=.5+.5*sin(p.y*8.-p.x*5.+uT*1.4+sin(p.x*5.+uT)*.8);float core=exp(-dot(p,p)*2.8);vec3 c=mix(uA,uB,clamp(.5+.5*sin(p.x*2.4-p.y*1.8+uT*.55),0.,1.));float a=(.055+wave*.09+core*.12)*aperture*uGate;gl_FragColor=vec4(c*(.75+wave*.6),a);}`}));
+aperture.position.z=-.82;portal.add(aperture);
 const dustN=LITE?100:k?440:220,dustPos=new Float32Array(dustN*3),dustRand=new Float32Array(dustN);
 for(let i=0;i<dustN;i++){const fi=Math.random()*portalRings.length|0,ring=portalRings[fi],side=Math.random()*8|0,t=Math.random(),a=ring[side],b=ring[(side+1)%8];dustPos.set([a.x+(b.x-a.x)*t+(Math.random()-.5)*.24,a.y+(b.y-a.y)*t+(Math.random()-.5)*.24,a.z+(Math.random()-.5)*.18],i*3);dustRand[i]=Math.random()}
 const dustGeo=new THREE.BufferGeometry();dustGeo.setAttribute('position',new THREE.BufferAttribute(dustPos,3));dustGeo.setAttribute('aRand',new THREE.BufferAttribute(dustRand,1));
@@ -183,7 +186,7 @@ gl.hover=()=>{G.updateMatrixWorld();let best=-1,bd=34,bx2=0,by2=0;if(U.uFade.val
  sm.x+=(m.x-sm.x)*.05;sm.y+=(m.y-sm.y)*.05;G.rotation.y=reducedMotion?sc.rot+sc.fy:t*.06+sc.rot+sm.x*.5+sc.fy;G.rotation.x=reducedMotion?sc.rx:sc.rx+sm.y*.3;
  rings.forEach((rm,idx)=>{if(!reducedMotion)rm.rotation.z+=rm.userData.sp*.004*(1+vel*2);rm.scale.setScalar(1+U.uM.value*(.28+idx*.08))});
  stars.rotation.y=(reducedMotion?0:t*.005)+sm.x*.08;stars.rotation.x=sm.y*.05;
- GG.rotation.y=reducedMotion?sc.rot*.15:-t*.01+sc.rot*.15;GG.children.forEach(s=>s.position.y=s.userData.y+(reducedMotion?0:Math.sin(t*.5+s.userData.p)*.5));portal.position.z=portalFx.travel;portal.position.x=innerWidth<800?0:-1.55;portal.rotation.y=reducedMotion?0:Math.sin(t*.16)*.035;portal.rotation.x=reducedMotion?0:Math.cos(t*.13)*.018;portalLines.material.uniforms.uT.value=reducedMotion?0:t;portalLines.material.uniforms.uGate.value=portalFx.level*(.62+.38*Math.sin(t*2.));portalDust.material.uniforms.uT.value=reducedMotion?0:t;portalDust.material.uniforms.uGate.value=portalFx.level;portalDust.material.uniforms.uPR.value=PRc;
+ GG.rotation.y=reducedMotion?sc.rot*.15:-t*.01+sc.rot*.15;GG.children.forEach(s=>s.position.y=s.userData.y+(reducedMotion?0:Math.sin(t*.5+s.userData.p)*.5));portal.position.z=portalFx.travel;portal.position.x=innerWidth<800?0:-1.55;portal.rotation.y=reducedMotion?0:Math.sin(t*.16)*.035;portal.rotation.x=reducedMotion?0:Math.cos(t*.13)*.018;portalLines.material.uniforms.uT.value=reducedMotion?0:t;portalLines.material.uniforms.uGate.value=portalFx.level*(.62+.38*Math.sin(t*2.));aperture.material.uniforms.uT.value=reducedMotion?0:t;aperture.material.uniforms.uGate.value=portalFx.level;portalDust.material.uniforms.uT.value=reducedMotion?0:t;portalDust.material.uniforms.uGate.value=portalFx.level;portalDust.material.uniforms.uPR.value=PRc;
  C.position.set(sm.x*1.2+rig.dx,-sm.y*.8+rig.dy,rig.intro+rig.dz);C.lookAt(0,0,0);R.render(S,C);if((bf++&1)==0)bx.drawImage(R.domElement,0,0,BC.width,BC.height);if(bf%3==0)gl.hover();requestAnimationFrame(loop)})();
 })()}catch(e){$('#gl').style.display='none';$('#bloom').style.display='none'}
 /* ---------- Reveals, gallery, marquee ---------- */
@@ -213,7 +216,7 @@ async function run0(text){const errs=[];
  for(const[n,f]of[['google',()=>viaGoogle(text)],['mymemory',()=>viaMM(text)]]){try{const d=await f();if(d&&String(d.translation||'').trim())return d;errs.push(n+': empty result')}catch(e){errs.push(n+': '+(e.name=='AbortError'?'timeout':e.message))}}
  throw Error(navigator.onLine?'every translation engine failed ('+errs.join('; ')+')':'you appear to be offline')}
 async function run(text){
- if(location.protocol.startsWith('http')){if(text.length<=4000){try{const o=$('#from').selectedOptions[0],r=await tmo('/api/translate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text,from:$('#from').value?o.text:''})});if(r.ok){const data=await r.json();if(data&&String(data.translation||'').trim())return data}}catch(_){}}}
+  if(location.protocol.startsWith('http')){if(text.length<=4000){try{const o=$('#from').selectedOptions[0],r=await tmo('/api/translate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text,from:$('#from').value?o.text:''})},45000);if(r.ok){const data=await r.json();if(data&&String(data.translation||'').trim()&&String(data.language||'').trim())return data}}catch(_){}}}
  return run0(text)
 }
 $('#go').onclick=async()=>{const t=$('#in').value.trim();if(!t)return;const b=$('#go');b.disabled=true;b.textContent='Listening to the world…';
@@ -237,9 +240,6 @@ $('#in').addEventListener('keydown',e=>{if(e.key=='Enter'&&(e.ctrlKey||e.metaKey
 gsap.to('#sp',{scaleX:1,ease:'none',scrollTrigger:{scrub:true,start:0,end:'max'}});
 
 /* ---------- v4: proxy, sound, cursor, voice, share, PWA ---------- */
-async function run(text){const o=$('#from').selectedOptions[0];
- if(location.protocol.startsWith('http')&&text.length<=4000){try{const r=await fetch('/api/translate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text,from:$('#from').value?o.text:''})});if(r.ok)return await r.json()}catch(_){}}
- return run0(text)}
 let AC,drone,on=false;const ac=()=>AC||(AC=new(window.AudioContext||window.webkitAudioContext)());
 $('#snd').onclick=()=>{on=!on;$('#snd').textContent=on?'♪ Sound on':'♪ Sound off';const a=ac();a.resume();
  if(!drone){const g=a.createGain(),f=a.createBiquadFilter();g.gain.value=0;f.type='lowpass';f.frequency.value=420;window.sndO=[];[55,55.4,82.5,110.3].forEach(fr=>{const s=a.createOscillator();s.type='sawtooth';sndO.push(s);s.frequency.value=fr;s.connect(f);s.start()});f.connect(g);g.connect(a.destination);drone=g;gsap.to(f.frequency,{value:900,duration:8,yoyo:true,repeat:-1,ease:'sine.inOut'})}

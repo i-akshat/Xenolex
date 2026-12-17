@@ -63,6 +63,16 @@ test('keeps the provider key on the server and parses a valid translation respon
   assert.doesNotMatch(JSON.stringify(providerRequest.options.body), /server-secret/);
 });
 
+test('rejects provider responses truncated at the output token limit', async (t) => {
+  const base = await listeningServer(t, { key: 'test-key', fetchImpl: async (_url, options) => {
+    assert.equal(JSON.parse(options.body).max_tokens, 8192);
+    return { ok: true, json: async () => ({ stop_reason: 'max_tokens', content: [{ type: 'text', text: '{"language":"Spanish","translation":"hello' }] }) };
+  } });
+  const response = await fetch(base + '/api/translate', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: 'hola' }) });
+  assert.equal(response.status, 502);
+  assert.match((await response.json()).error, /stopped before completing/i);
+});
+
 test('turns provider failures into bounded JSON errors', async (t) => {
   const base = await listeningServer(t, { key: 'test-key', fetchImpl: async () => ({ ok: false, json: async () => ({ error: { message: 'provider unavailable' } }) }) });
   const response = await fetch(base + '/api/translate', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: 'hola' }) });
