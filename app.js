@@ -76,7 +76,7 @@ st.to({},{duration:.4},3);
 const bk=gsap.timeline({scrollTrigger:{trigger:'.hgal',start:'top bottom',end:'top top',scrub:true}}),ft=(t,f,v)=>bk.fromTo(t,f,{...v,ease:'none',immediateRender:false},0);
 ft(U.uM,{value:2},{value:0});ft(rig,{dz:3},{dz:0});ft(sc,{rx:.5},{rx:0});ft(U.uA.value,cc(PAL[2][0]),cc(PAL[0][0]));ft(U.uB.value,cc(PAL[2][1]),cc(PAL[0][1]));
 const WU={uForm:{value:0},uAl:{value:0}};let WP=null;
-gl.word=txt=>{txt=String(txt).trim().split(/\s+/).slice(0,3).join(' ').slice(0,22);if(!txt)return;
+gl.word=txt=>{const words=String(txt).trim().split(/\s+/),picked=[];for(const word of words){if(picked.length===3)break;if(!picked.length||picked.join(' ').length+1+word.length<=22)picked.push(word);else break}txt=picked.join(' ');if(!txt)return;
  const c=document.createElement('canvas');c.width=900;c.height=220;const x=c.getContext('2d');x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';let fs=170;x.font='800 '+fs+'px Inter,Arial,sans-serif';while(x.measureText(txt).width>860&&fs>28){fs-=6;x.font='800 '+fs+'px Inter,Arial,sans-serif'}x.fillText(txt,450,112);
  const d=x.getImageData(0,0,900,220).data,pts=[];for(let y=0;y<220;y+=2)for(let q=0;q<900;q+=2)if(d[(y*900+q)*4+3]>128)pts.push([q,y]);if(!pts.length)return;
  const n=k?5000:2500,W=Math.min(7,4.6*C.aspect),sx=W/900,T=new Float32Array(n*3),F=new Float32Array(n*3),RR=new Float32Array(n);
@@ -176,7 +176,7 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.
 })();
 
 /* ---------- v5: design layer ---------- */
-function scramble(el,s){const ch='ABCDEFGHJKLMNOPQRSTUVWXYZ0123456789#%&*+=<>अあ字ع한ЖΩ',o={p:0};gsap.to(o,{p:1,duration:Math.min(2.2,.5+s.length*.025),ease:'power2.out',onUpdate(){const n=Math.floor(o.p*s.length);el.textContent=s.slice(0,n)+[...s.slice(n)].map(c=>c==' '?' ':ch[Math.random()*ch.length|0]).join('')}})}
+const scrambleTweens=new WeakMap();function scramble(el,s){scrambleTweens.get(el)?.kill();const chars=typeof Intl.Segmenter==='function'?Array.from(new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(s),part=>part.segment):Array.from(s),ch='ABCDEFGHJKLMNOPQRSTUVWXYZ0123456789#%&*+=<>अあ字ع한ЖΩ',o={p:0};const tween=gsap.to(o,{p:1,duration:Math.min(2.2,.5+chars.length*.025),ease:'power2.out',onUpdate(){const n=Math.floor(o.p*chars.length);el.textContent=chars.slice(0,n).join('')+chars.slice(n).map(c=>c==' '?' ':ch[Math.random()*ch.length|0]).join('')},onComplete(){el.textContent=s;if(scrambleTweens.get(el)===tween)scrambleTweens.delete(el)}});scrambleTweens.set(el,tween)}
 addEventListener('click',e=>{if(gl.hov>=0&&!e.target.closest('a,button,textarea,select,input,.panel,.hcard')){const t=gl.hovT;lenis.scrollTo('#translate',{duration:1.6});setTimeout(()=>load(t),1500)}});
 const HD=["नमस्ते → hello","こんにちは → hello","¿Qué tal? → how are you?","Ça va ? → how's it going?","Kumusta → how are you?","Sawubona → I see you","Привет → hi"];let hdi=0;
 setInterval(()=>gsap.to('#hud b',{opacity:0,y:-8,duration:.25,onComplete(){$('#hud b').textContent=HD[++hdi%HD.length];gsap.fromTo('#hud b',{opacity:0,y:8},{opacity:1,y:0,duration:.35})}}),2600);
