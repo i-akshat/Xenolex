@@ -94,6 +94,18 @@ test('the Between Worlds passage and meaning constellation are additive scroll s
   assert.match(css, /@media\(prefers-reduced-motion:reduce\)\{\.gateway-cue-orb::after\{animation:none\}\}/);
 });
 
+test('translator feedback adds an accessible signal state and linked 3D response scene', () => {
+  const html=read('index.html'), app=read('app.js'), css=read('style.css');
+  assert.match(html, /class="translator-signal" id="signal" data-state="ready" aria-live="polite"/);
+  assert.match(app, /const signalFx=\{level:0,charge:0,spin:0\}/);
+  assert.match(app, /new THREE\.OctahedronGeometry\(\.72,1\)/);
+  assert.match(app, /signalState\('working','READING THE SIGNAL'\)/);
+  assert.match(app, /signalState\('complete','MEANING FOUND'\)/);
+  assert.match(app, /signalState\('error','SIGNAL INTERRUPTED'\)/);
+  assert.match(css, /\.translator-signal\[data-state="working"\]/);
+  assert.match(css, /@media\(prefers-reduced-motion:reduce\)\{\.translator-signal i\{animation:none\}\}/);
+});
+
 test('the deployment build is Node-based and emits the complete static app', () => {
   const packageJson = JSON.parse(read('package.json'));
   const vercel = JSON.parse(read('vercel.json'));
