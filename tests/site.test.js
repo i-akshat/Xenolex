@@ -62,6 +62,13 @@ test('the translator has no browser Claude key control or direct-key flow', () =
   assert.match(app, /if\(location\.protocol\.startsWith\('http'\)\)/);
 });
 
+test('README and About link to the GitHub Pages live app', () => {
+  const html = read('index.html'), readme = read('README.md');
+  assert.match(readme, /Live app:\*\* <https:\/\/i-akshat\.github\.io\/Xenolex\/>/);
+  assert.match(html, /<footer id="about">[\s\S]*?href="https:\/\/i-akshat\.github\.io\/Xenolex\/"/);
+  assert.doesNotMatch(readme + html, /xenolex\.netlify\.app/i);
+});
+
 test('story headings keep their full text width and scroll skew reuses one tween', () => {
   const css = read('style.css');
   const app = read('app.js');

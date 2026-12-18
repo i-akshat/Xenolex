@@ -105,6 +105,7 @@ h1 em{background:none;color:inherit}
 #tip.on{opacity:1}#tip small{display:block;font:.62rem monospace;letter-spacing:.25em;color:var(--b);text-transform:uppercase}#tip b{font-size:1.1rem}
 .hud{position:absolute;right:5vw;bottom:34px;font:.72rem monospace;letter-spacing:.2em;opacity:.85;text-transform:uppercase}.hud b{color:var(--b);font-weight:600;display:inline-block}
 footer{opacity:1;overflow:hidden;padding-top:12vh}footer p{opacity:.5}
+.about-live{margin:22px 0 0!important;opacity:1!important}.about-live a{display:inline-flex;align-items:center;gap:8px;padding:11px 16px;border:1px solid #00e5ff55;border-radius:999px;color:var(--b);font:600 .75rem ui-monospace,monospace;letter-spacing:.04em;text-decoration:none;transition:background .25s,border-color .25s,box-shadow .25s}.about-live a:hover{background:#00e5ff12;border-color:var(--b);box-shadow:0 0 24px #00e5ff24}
 .mega{font-size:clamp(4rem,19vw,18rem);font-weight:800;letter-spacing:-.06em;line-height:.85;-webkit-text-stroke:1px #fff6;color:transparent;background:linear-gradient(180deg,#7c5cff66,transparent 85%);-webkit-background-clip:text;margin-bottom:30px}
 body.hot #cur{width:70px;height:70px;margin:-35px;background:#00e5ff44}
 @media(max-width:700px){.hud{display:none}}
