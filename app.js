@@ -1,5 +1,6 @@
 gsap.registerPlugin(ScrollTrigger);
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const reducedMotion=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const gl={rig:{intro:16,dz:0,dx:0,dy:0},sc:{rot:0,rx:0,fy:0}};
 /* ---------- Loader ---------- */
 const hellos=["Hello","नमस्ते","こんにちは","Bonjour","مرحبا","Привет","你好","Hola","Γειά σου","안녕하세요","Merhaba","Jambo","שלום","Ciao","สวัสดี","Hej"];
@@ -16,7 +17,7 @@ $('#loader').style.clipPath='inset(0)';$('#skip').onclick=()=>lt.timeScale(10);i
 $$('#title em .ch').forEach((c,i,l)=>c.style.color=gsap.utils.interpolate(['#00e5ff','#7c5cff','#ff4fa3'],i/(l.length-1)));
 /* ---------- Lenis + ScrollTrigger ---------- */
 const lenis=new Lenis({lerp:.075,smoothWheel:true});lenis.stop();
-const scrollWarp={skew:0};
+const scrollWarp={skew:0};let nh=false;
 const easeScrollWarp=gsap.quickTo(scrollWarp,'skew',{duration:.45,ease:'power3.out',onUpdate:()=>gsap.set('.hcard,.marq',{skewX:scrollWarp.skew})});
 lenis.on('scroll',e=>{ScrollTrigger.update();navHide(e);easeScrollWarp(gsap.utils.clamp(-7,7,e.velocity*-.35))});
 gsap.ticker.add(t=>lenis.raf(t*1000));gsap.ticker.lagSmoothing(0);
@@ -27,7 +28,7 @@ const cc=c=>{const k=new THREE.Color(c);return{r:k.r,g:k.g,b:k.b}};
 const PAL=[['#00e5ff','#ff4fa3'],['#ffc23d','#8a5cff'],['#27ffa0','#3b6bff']];
 try{(function(){
 const R=new THREE.WebGLRenderer({canvas:$('#gl'),antialias:true,alpha:true}),PR=Math.min(devicePixelRatio,2);R.setPixelRatio(PR);const BC=$('#bloom'),bx=BC.getContext('2d');let bf=0;
-const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(55,1,.1,200),G=new THREE.Group();S.add(G);
+const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(55,1,.1,200),G=new THREE.Group(),portal=new THREE.Group();S.add(G);S.add(portal);
 const LITE=/lite/.test(location.search),k=innerWidth<800?0:1,U={uT:{value:0},uM:{value:0},uV:{value:0},uPulse:{value:0},uPR:{value:PR},uFade:{value:1},uA:{value:new THREE.Color(PAL[0][0])},uB:{value:new THREE.Color(PAL[0][1])}};
 const N=LITE?3500:k?45000:18000,P0=new Float32Array(N*3),P1=new Float32Array(N*3),P2=new Float32Array(N*3),AR=new Float32Array(N);
 for(let i=0;i<N;i++){const y=1-2*(i+.5)/N,r=Math.sqrt(1-y*y),t=i*2.399963,s=2+Math.random()*.04;P0.set([Math.cos(t)*r*s,y*s,Math.sin(t)*r*s],i*3);
@@ -53,6 +54,39 @@ const AP=[],AT=[],AO=[];for(let n=0;n<44;n++){const a=H[Math.random()*24|0],b=H[
 const ag=new THREE.BufferGeometry();ag.setAttribute('position',new THREE.BufferAttribute(new Float32Array(AP),3));ag.setAttribute('aT',new THREE.BufferAttribute(new Float32Array(AT),1));ag.setAttribute('aO',new THREE.BufferAttribute(new Float32Array(AO),1));
 G.add(new THREE.LineSegments(ag,new THREE.ShaderMaterial({...add,uniforms:U,vertexShader:`attribute float aT;attribute float aO;varying float vT;varying float vO;void main(){vT=aT;vO=aO;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
 fragmentShader:`uniform float uT,uFade;uniform vec3 uA,uB;varying float vT;varying float vO;void main(){float x=fract(vT-uT*.35-vO);float a=(smoothstep(.3,0.,x)*.95+.05)*uFade;gl_FragColor=vec4(mix(uA,uB,vT)*1.5,a);}`})));
+/* Scroll-revealed in-between corridor: retain the known rectangular portal and
+   add depth ribbons, aperture light, and advancing signal dust. */
+const portalFx={level:0,travel:0},portalRings=[],portalPositions=[],portalColors=[],portalPhases=[];
+const portalCount=LITE?5:k?10:7,portalBaseW=innerWidth<800?1.55:2.05,portalBaseH=innerWidth<800?1.3:1.6;
+const portalColorA=new THREE.Color('#00e5ff'),portalColorB=new THREE.Color('#ff4fa3');
+function portalLine(a,b,color,phase){portalPositions.push(a.x,a.y,a.z,b.x,b.y,b.z);for(let q=0;q<2;q++){portalColors.push(color.r,color.g,color.b);portalPhases.push(phase)}}
+for(let i=0;i<portalCount;i++){
+ const scale=1-i*.065,hw=portalBaseW*scale,hh=portalBaseH*scale,cut=.16*scale,z=1.55-i*1.15;
+ const ring=[[-hw+cut,-hh],[hw-cut,-hh],[hw,-hh+cut],[hw,hh-cut],[hw-cut,hh],[-hw+cut,hh],[-hw,hh-cut],[-hw,-hh+cut]].map(([x,y])=>new THREE.Vector3(x,y,z));
+ portalRings.push(ring);const color=portalColorA.clone().lerp(portalColorB,i/Math.max(1,portalCount-1));
+ for(let j=0;j<8;j++)portalLine(ring[j],ring[(j+1)%8],color,(i/portalCount+j/8)%1);
+}
+for(let i=0;i<portalRings.length-1;i++){const color=portalColorA.clone().lerp(portalColorB,(i+.5)/portalCount);for(let j=0;j<8;j+=2)portalLine(portalRings[i][j],portalRings[i+1][j],color,(i/portalCount+j/8)%1)}
+const portalRim=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(portalRings[0],true),112,.018,7,true),new THREE.MeshBasicMaterial({color:0x9cf7ff,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));portal.add(portalRim);
+const portalGeo=new THREE.BufferGeometry();portalGeo.setAttribute('position',new THREE.Float32BufferAttribute(portalPositions,3));portalGeo.setAttribute('aColor',new THREE.Float32BufferAttribute(portalColors,3));portalGeo.setAttribute('aPhase',new THREE.Float32BufferAttribute(portalPhases,1));
+const portalLines=new THREE.LineSegments(portalGeo,new THREE.ShaderMaterial({transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,uniforms:{uT:{value:0},uGate:{value:0}},vertexShader:`attribute vec3 aColor;attribute float aPhase;uniform float uT;varying vec3 vColor;varying float vPulse;void main(){vColor=aColor;float p=fract(aPhase-uT*.12);vPulse=pow(max(0.,1.-abs(p-.5)*2.),8.);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`uniform float uGate;varying vec3 vColor;varying float vPulse;void main(){gl_FragColor=vec4(vColor*(.7+vPulse*2.),uGate*(.12+vPulse*.78));}`}));portalLines.frustumCulled=false;portal.add(portalLines);
+const ribbonCount=LITE?2:3,ribbons=[];
+for(let i=0;i<ribbonCount;i++){
+ const phase=i*Math.PI*2/ribbonCount,points=[];for(let j=0;j<=140;j++){const q=j/140,z=1.25-q*7.2,a=q*Math.PI*3.1+phase;points.push(new THREE.Vector3(Math.cos(a)*(.72+q*.18),Math.sin(a)*(.52+q*.12),z))}
+ const curve=new THREE.CatmullRomCurve3(points),geo=new THREE.TubeGeometry(curve,180,.014+i*.002,5,false),color=portalColorA.clone().lerp(portalColorB,i/Math.max(1,ribbonCount-1));
+ const material=new THREE.ShaderMaterial({transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,uniforms:{uT:{value:0},uGate:{value:0},uColor:{value:color}},vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`uniform float uT,uGate;uniform vec3 uColor;varying vec2 vUv;void main(){float strand=pow(max(0.,sin(vUv.y*6.28318)),2.);float pulse=pow(max(0.,1.-abs(fract(vUv.x-uT*.16)-.5)*2.),10.);float alpha=uGate*(.12+strand*.22+pulse*.8);gl_FragColor=vec4(uColor*(.8+pulse*2.2),alpha);}`});
+ const ribbon=new THREE.Mesh(geo,material);ribbon.frustumCulled=false;portal.add(ribbon);ribbons.push(ribbon);
+}
+const aperture=new THREE.Mesh(new THREE.PlaneGeometry(portalBaseW*1.74,portalBaseH*1.68),new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{uT:{value:0},uGate:{value:0},uA:{value:new THREE.Color('#00d9ff')},uB:{value:new THREE.Color('#ff4fa3')}},vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`uniform float uT,uGate;uniform vec3 uA,uB;varying vec2 vUv;void main(){vec2 p=(vUv-.5)*2.;float edge=max(abs(p.x),abs(p.y));float mask=1.-smoothstep(.72,.99,edge);float wave=.5+.5*sin(p.y*8.-p.x*5.+uT*1.4+sin(p.x*5.+uT)*.8);float core=exp(-dot(p,p)*2.8);vec3 c=mix(uA,uB,clamp(.5+.5*sin(p.x*2.4-p.y*1.8+uT*.55),0.,1.));float alpha=(.055+wave*.09+core*.12)*mask*uGate;gl_FragColor=vec4(c*(.75+wave*.6),alpha);}`}));aperture.position.z=-.82;portal.add(aperture);
+const dustN=LITE?100:k?440:220,dustPos=new Float32Array(dustN*3),dustRand=new Float32Array(dustN);
+for(let i=0;i<dustN;i++){const fi=Math.random()*portalRings.length|0,ring=portalRings[fi],side=Math.random()*8|0,t=Math.random(),a=ring[side],b=ring[(side+1)%8];dustPos.set([a.x+(b.x-a.x)*t+(Math.random()-.5)*.24,a.y+(b.y-a.y)*t+(Math.random()-.5)*.24,a.z+(Math.random()-.5)*.18],i*3);dustRand[i]=Math.random()}
+const dustGeo=new THREE.BufferGeometry();dustGeo.setAttribute('position',new THREE.BufferAttribute(dustPos,3));dustGeo.setAttribute('aRand',new THREE.BufferAttribute(dustRand,1));
+const portalDust=new THREE.Points(dustGeo,new THREE.ShaderMaterial({transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,uniforms:{uT:{value:0},uGate:{value:0},uPR:{value:PR}},vertexShader:`attribute float aRand;uniform float uT,uPR;varying float vA;void main(){vec3 p=position;p.z=mod(p.z+uT*.8+12.,12.)-12.;vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;gl_PointSize=(1.4+aRand*2.)*uPR*(8./-mv.z);vA=.25+.75*abs(sin(uT*1.7+aRand*24.));}`,fragmentShader:`uniform float uGate;varying float vA;void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;float a=smoothstep(.5,0.,d);gl_FragColor=vec4(mix(vec3(.0,.9,1.),vec3(1.,.3,.64),gl_PointCoord.y)*1.5,a*vA*uGate*.9);}`}));portalDust.frustumCulled=false;portal.add(portalDust);
+/* A second 3D chapter: meaning crystallizes into a rotating wire constellation. */
+const semanticFx={level:0,spin:0},semantic=new THREE.Group();semantic.visible=false;S.add(semantic);
+const semanticGeo=new THREE.IcosahedronGeometry(1.18,2),semanticWire=new THREE.LineSegments(new THREE.WireframeGeometry(semanticGeo),new THREE.ShaderMaterial({transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,uniforms:{uT:{value:0},uLevel:{value:0},uA:{value:new THREE.Color('#00e5ff')},uB:{value:new THREE.Color('#ff4fa3')}},vertexShader:`uniform float uT;varying float vWave;void main(){vWave=.5+.5*sin(position.x*4.2+position.y*5.1+position.z*3.7+uT*.8);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`uniform float uLevel;uniform vec3 uA,uB;varying float vWave;void main(){vec3 c=mix(uA,uB,vWave);gl_FragColor=vec4(c*(.7+vWave*1.5),uLevel*(.12+vWave*.33));}`}));semantic.add(semanticWire);
+const semanticNodes=new THREE.Points(semanticGeo,new THREE.PointsMaterial({color:'#d5edff',size:.045,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,sizeAttenuation:true}));semantic.add(semanticNodes);
+const semanticOrbits=[];for(let i=0;i<3;i++){const orbit=new THREE.Mesh(new THREE.TorusGeometry(1.55+i*.17,.006+i*.002,5,144),new THREE.MeshBasicMaterial({color:[0x00e5ff,0x7c5cff,0xff4fa3][i],transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));orbit.rotation.set(.45+i*.52,.25+i*.8,.2+i*.55);semantic.add(orbit);semanticOrbits.push(orbit)}semantic.position.set(0,.05,-.4);
 /* floating script glyphs */
 const GG=new THREE.Group();S.add(GG);
 "अ 字 あ ع 한 Ж Ω ת ก த ሀ Ա ქ ñ ß ᚠ ঋ ກ".split(' ').forEach((ch,i)=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.font='92px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.fillText(ch,64,68);
@@ -65,6 +99,11 @@ gl.focus=name=>{const n=String(name||'').toLowerCase(),M={hindi:0,japan:1,chin:2
  const v=H[i],base=clk.getElapsedTime()*.06+sc.rot+sm.x*.5;let d=Math.atan2(v.x,v.z)-base-sc.fy;d=Math.atan2(Math.sin(d),Math.cos(d));gsap.to(sc,{fy:sc.fy+d,duration:1.8,ease:'expo.out'})};
 gl.pulse=()=>gsap.fromTo(U.uPulse,{value:1},{value:0,duration:2.2,ease:'power2.out'});
 /* scroll choreography */
+const gateSequence=gsap.timeline({scrollTrigger:{trigger:'#gateway',start:'top bottom',end:'bottom top',scrub:1}});
+gateSequence.to(portalFx,{level:1,travel:.2,duration:.22,ease:'none'}).to(portalFx,{travel:1.6,duration:.56,ease:'none'}).to(portalFx,{level:0,duration:.22,ease:'none'});
+gsap.fromTo('.gateway-copy',{y:54,opacity:0},{y:0,opacity:1,duration:1.2,ease:'expo.out',scrollTrigger:{trigger:'#gateway',start:'top 68%'}});
+const semanticFlight=gsap.timeline({scrollTrigger:{trigger:'.hgal',start:'top top',end:()=>'+='+$('#track').scrollWidth,scrub:1,invalidateOnRefresh:true}});
+semanticFlight.to(semanticFx,{level:1,spin:Math.PI*.75,duration:.42,ease:'none'},0).fromTo('.scene-readout',{opacity:0,y:12},{opacity:.85,y:0,duration:.2,ease:'none'},.16).to(semanticFx,{level:0,spin:Math.PI*1.8,duration:.58,ease:'none'},.42).to('.scene-readout',{opacity:0,y:-8,duration:.2,ease:'none'},.8);
 gsap.to(sc,{rot:Math.PI*6,ease:'none',scrollTrigger:{trigger:document.body,start:'top top',end:'bottom bottom',scrub:1.2}});
 gsap.fromTo(G.position,{x:2.2*k,y:1.5*(1-k)},{x:-2.5*k,y:0,ease:'none',immediateRender:false,scrollTrigger:{trigger:'#translate',start:'top bottom',end:'top top',scrub:1}});
 const st=gsap.timeline({scrollTrigger:{trigger:'.story',start:'top top',end:'+=320%',pin:true,scrub:1},onUpdate:()=>{const t=st.time(),i=t<1.4?0:t<2.4?1:2;$$('.dots i').forEach((d,n)=>d.classList.toggle('on',n==i))}}),to=(t,v,at)=>st.to(t,{...v,ease:'power2.inOut'},at);
@@ -96,6 +135,8 @@ gl.hover=()=>{G.updateMatrixWorld();let best=-1,bd=34,bx2=0,by2=0;if(U.uFade.val
 (function loop(){if(document.hidden)return requestAnimationFrame(loop);const t=clk.getElapsedTime();fr++;if(performance.now()-t0>2500){if(fr<80&&PRc>1){PRc=1;R.setPixelRatio(1);U.uPR.value=1}fr=0;t0=performance.now()}vel+=(Math.min(Math.abs(lenis.velocity||0)/40,1)-vel)*.08;U.uT.value=t;U.uV.value=vel;U.uFade.value=Math.max(0,1-U.uM.value);
  sm.x+=(m.x-sm.x)*.05;sm.y+=(m.y-sm.y)*.05;G.rotation.y=t*.06+sc.rot+sm.x*.5+sc.fy;G.rotation.x=sc.rx+sm.y*.3;
  GG.rotation.y=-t*.01+sc.rot*.15;GG.children.forEach(s=>s.position.y=s.userData.y+Math.sin(t*.5+s.userData.p)*.5);
+ const sceneTime=reducedMotion?0:t;portal.position.z=portalFx.travel;portal.position.x=innerWidth<800?0:-1.55;portal.rotation.y=reducedMotion?0:Math.sin(sceneTime*.16)*.035;portal.rotation.x=reducedMotion?0:Math.cos(sceneTime*.13)*.018;portalRim.material.opacity=portalFx.level*.78;portalLines.material.uniforms.uT.value=sceneTime;portalLines.material.uniforms.uGate.value=portalFx.level*(reducedMotion?.8:.62+.38*Math.sin(sceneTime*2));ribbons.forEach((r,i)=>{r.material.uniforms.uT.value=sceneTime+i*.13;r.material.uniforms.uGate.value=portalFx.level});aperture.material.uniforms.uT.value=sceneTime;aperture.material.uniforms.uGate.value=portalFx.level;portalDust.material.uniforms.uT.value=sceneTime;portalDust.material.uniforms.uGate.value=portalFx.level;portalDust.material.uniforms.uPR.value=PRc;
+ semantic.visible=semanticFx.level>.004;semantic.rotation.y=semanticFx.spin+(reducedMotion?0:sceneTime*.035);semantic.rotation.x=reducedMotion?.08:Math.sin(sceneTime*.13)*.12;semanticWire.material.uniforms.uT.value=sceneTime;semanticWire.material.uniforms.uLevel.value=semanticFx.level;semanticNodes.material.opacity=semanticFx.level*.78;semanticOrbits.forEach((orbit,i)=>{orbit.material.opacity=semanticFx.level*(.16+i*.035);if(!reducedMotion)orbit.rotation.z+=.0015*(i%2?1:-1)});
  C.position.set(sm.x*1.2,-sm.y*.8,rig.intro+rig.dz);C.lookAt(0,0,0);R.render(S,C);if((bf++&1)==0)bx.drawImage(R.domElement,0,0,BC.width,BC.height);if(bf%3==0)gl.hover();requestAnimationFrame(loop)})();
 })()}catch(e){$('#gl').style.display='none';$('#bloom').style.display='none'}
 /* ---------- Reveals, gallery, marquee ---------- */
@@ -186,6 +227,6 @@ gsap.from('.hh',{x:-80,duration:1,ease:'expo.out',scrollTrigger:{trigger:'.hgal'
 
 gsap.fromTo(':root',{'--dim':1},{'--dim':.28,ease:'none',immediateRender:false,scrollTrigger:{trigger:'.marq',start:'top bottom',end:'top 35%',scrub:true}});
 
-let nh=false;function navHide(e){const h=e.direction==1&&e.scroll>260;if(h!==nh){nh=h;gsap.to('nav',{yPercent:h?-120:0,duration:.5,ease:'power3.out',overwrite:'auto'})}
+function navHide(e){const h=e.direction==1&&e.scroll>260;if(h!==nh){nh=h;gsap.to('nav',{yPercent:h?-120:0,duration:.5,ease:'power3.out',overwrite:'auto'})}
  if(window.sndO)sndO.forEach((o,i)=>o.detune.value=Math.min(Math.abs(e.velocity),40)*(i%2?9:-6));
  const c=Math.min(Math.abs(e.velocity)/30,1);if(Math.abs(c-(navHide.c||0))>.04){navHide.c=c;document.documentElement.style.setProperty('--ca',c.toFixed(2))}}

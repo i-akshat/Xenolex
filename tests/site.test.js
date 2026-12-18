@@ -78,6 +78,22 @@ test('story headings keep their full text width and scroll skew reuses one tween
   assert.doesNotMatch(app, /gsap\.to\('\.hcard,\.marq'/);
 });
 
+test('the Between Worlds passage and meaning constellation are additive scroll scenes', () => {
+  const html = read('index.html'), app = read('app.js'), css = read('style.css');
+  assert.match(html, /class="gateway" id="gateway"/);
+  assert.match(html, /class="scene-readout"/);
+  assert.match(app, /const portalFx=\{level:0,travel:0\}/);
+  assert.match(app, /new THREE\.TubeGeometry\(curve/);
+  assert.match(app, /new THREE\.ShaderMaterial\([\s\S]*?uGate/);
+  assert.match(app, /const semanticFx=\{level:0,spin:0\}/);
+  assert.match(app, /trigger:'#gateway'/);
+  assert.match(app, /trigger:'\.hgal'/);
+  assert.match(app, /const scrollWarp=\{skew:0\};let nh=false;[\s\S]*?lenis\.on\('scroll'/);
+  assert.doesNotMatch(app, /let nh=false;function navHide/);
+  assert.match(css, /\.gateway\{min-height:100vh;min-height:100svh/);
+  assert.match(css, /@media\(prefers-reduced-motion:reduce\)\{\.gateway-cue-orb::after\{animation:none\}\}/);
+});
+
 test('the deployment build is Node-based and emits the complete static app', () => {
   const packageJson = JSON.parse(read('package.json'));
   const vercel = JSON.parse(read('vercel.json'));
